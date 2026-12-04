@@ -102,6 +102,25 @@
 \newpage
 
 %======================================================================
+\section*{Informations du projet}
+\addcontentsline{toc}{section}{Informations du projet}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Dépôt GitHub (code source)} & \url{https://github.com/cool-user99/nuit-de-linfo} \\
+\textbf{Démonstration en ligne} & \url{http://54.189.107.82/} \\
+\textbf{Défi} & CGI --- Nuit de l'Info (thème : Ergonomie et Accessibilité) \\
+\textbf{Auteurs} & Chaima Monastiri, Mohamed Farouk Ben Azouz \\
+\textbf{Date du rapport} & 4 décembre 2026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+%======================================================================
 \section{Introduction}
 
 Ce document présente le projet \textbf{Andiamo Bet}, réalisé dans le cadre du
@@ -120,6 +139,11 @@ adapte en temps réel la difficulté et les recommandations au niveau réel de
 l'utilisateur, et des mécaniques casino (roulette, bluff, synergies poker)
 habillent ludiquement cette progression --- avec des \textbf{Jetons de Savoir}
 entièrement virtuels, non achetables et non échangeables.
+
+L'intégralité du code source du projet est disponible publiquement sur le
+dépôt GitHub \url{https://github.com/cool-user99/nuit-de-linfo}, et une
+instance de démonstration est accessible en ligne à l'adresse
+\url{http://54.189.107.82/}.
 
 \section{Architecture technique}
 
@@ -398,15 +422,50 @@ Bonus démo en ligne & Oui & \url{http://54.189.107.82/} (ce rapport) \\
         d'authentification obligatoire avant de jouer.
 \end{itemize}
 
-\section{Conclusion}
+\section{Conclusion générale}
 
-Le projet \textbf{Andiamo Bet} répond à l'ensemble des exigences du défi CGI
---- Nuit de l'Info : une fonctionnalité casino intégrée au cœur du produit,
-porteuse d'une réelle valeur pédagogique, pilotée par une intelligence
-artificielle adaptative, sans aucun argent réel, et accessible en ligne pour
-démonstration. L'accent mis sur l'accessibilité (WCAG, mouvement réduit,
-navigation clavier) fait écho au thème du défi jusque dans le contenu
-pédagogique du jeu lui-même.
+Le défi CGI --- Nuit de l'Info demandait d'intégrer, au cœur d'un projet
+principal, une fonctionnalité originale inspirée de l'univers du casino,
+porteuse d'une réelle valeur ajoutée pour l'utilisateur, exploitant
+intelligemment une composante d'intelligence artificielle, et ne faisant
+intervenir aucun argent réel. Le projet \textbf{Andiamo Bet} a été pensé et
+construit pour répondre pleinement à cette double exigence : rester fidèle à
+l'esprit ludique du casino tout en en détournant les mécaniques au service
+d'un objectif pédagogique concret, l'apprentissage du numérique responsable
+et de l'accessibilité web.
+
+Sur le plan technique, le projet démontre une architecture full-stack
+complète et cohérente : un frontend React/TypeScript ergonomique et
+accessible, un backend FastAPI sécurisé (authentification JWT, calculs de
+jeu exclusivement côté serveur, limitation de débit sur les endpoints IA), et
+un moteur d'intelligence artificielle hybride --- combinant un modèle
+probabiliste de suivi de la maîtrise (BKT), un algorithme de bandit manchot
+(UCB1) et, en option, un grand modèle de langage --- qui personnalise
+réellement l'expérience de chaque joueur plutôt que de se limiter à un rôle
+décoratif. Les mécaniques casino (roulette, bluff, synergies de type poker,
+jetons de savoir) ne sont jamais ajoutées en périphérie de l'application :
+elles \emph{sont} l'application, intégrées de bout en bout dans son
+expérience et sa logique métier.
+
+Au-delà des exigences strictement notées, plusieurs éléments témoignent du
+soin apporté à la qualité globale du livrable : une suite de tests
+automatisés (frontend et backend) exécutée à chaque évolution, une attention
+particulière portée à l'accessibilité (contraste élevé, mouvement réduit,
+police adaptée à la dyslexie, navigation clavier complète), une démarche de
+sécurité explicite (secrets jamais committés, zéro argent réel à tous les
+niveaux de la pile), ainsi qu'un déploiement réel sur AWS rendant le projet
+accessible et vérifiable en dehors de tout environnement de développement
+local.
+
+Ce travail a par ailleurs été l'occasion d'une collaboration complète sur
+l'ensemble du cycle de vie d'un projet logiciel : conception fonctionnelle,
+développement full-stack, intégration d'une intelligence artificielle
+adaptative, durcissement sécuritaire, déploiement cloud et documentation. Le
+code source complet, l'historique de développement et les instructions de
+redéploiement restent disponibles sur le dépôt GitHub du projet
+(\url{https://github.com/cool-user99/nuit-de-linfo}), garantissant la
+transparence et la reproductibilité de l'ensemble des résultats présentés
+dans ce rapport.
 
 \vspace{1cm}
 \begin{center}
