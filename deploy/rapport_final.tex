@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Calibri}
+
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{array}
+
+\graphicspath{{rapport_images/}{screenshots/}}
+
+\definecolor{gold}{RGB}{212,175,55}
+\definecolor{bordeaux}{RGB}{122,31,43}
+\definecolor{noirfond}{RGB}{15,13,10}
+\definecolor{codebg}{RGB}{245,245,245}
+
+\titleformat{\section}{\Large\bfseries\color{bordeaux}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{gold!55!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{1em}{}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  columns=flexible,
+  xleftmargin=5pt,
+  xrightmargin=5pt
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bordeaux,
+  urlcolor=bordeaux,
+  citecolor=bordeaux,
+  pdftitle={Andiamo Bet - Rapport de projet},
+  pdfauthor={Chaima Monastiri, Mohamed Farouk Ben Azouz}
+}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Andiamo Bet --- Rapport de projet}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\imgfig}[3]{%
+  \begin{figure}[h!]
+  \centering
+  \includegraphics[#2]{#1}
+  \caption{#3}
+  \end{figure}
+}
+
+\begin{document}
+
+%======================================================================
+% PAGE DE GARDE
+%======================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[noirfond] (current page.south west) rectangle (current page.north east);
+  \fill[gold] (current page.north west) ++(0,-3.2cm) rectangle ++(\paperwidth,0.15cm);
+  \fill[bordeaux] (current page.north west) ++(0,-3.35cm) rectangle ++(\paperwidth,0.06cm);
+\end{tikzpicture}
+
+\color{white}
+\vspace*{2cm}
+\begin{center}
+  {\fontsize{14}{16}\selectfont \textcolor{gold!80!white}{DÉFI CGI --- NUIT DE L'INFO}}\\[0.3cm]
+  {\fontsize{11}{13}\selectfont \textcolor{white!80!black}{Thème : Ergonomie et Accessibilité}}
+
+  \vspace{4cm}
+
+  {\fontsize{46}{50}\selectfont\bfseries \textcolor{bordeaux!40!gold}{Andiamo} \textcolor{gold}{Bet}}\\[0.4cm]
+  {\fontsize{18}{22}\selectfont \textcolor{white}{Trading Card Game adaptatif \& Croupier IA}}
+
+  \vspace{1cm}
+  {\fontsize{13}{16}\selectfont\itshape \textcolor{white!75!black}{Rapport de projet}}
+
+  \vspace{5cm}
+
+  {\Large\bfseries \textcolor{gold}{Réalisé par}}\\[0.5cm]
+  {\Large \textcolor{white}{Chaima Monastiri}}\\[0.25cm]
+  {\Large \textcolor{white}{Mohamed Farouk Ben Azouz}}
+
+  \vspace{2.5cm}
+  {\large \textcolor{white!70!black}{4 décembre 2026}}
+\end{center}
+\end{titlepage}
+
+\color{black}
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction}
+
+Ce document présente le projet \textbf{Andiamo Bet}, réalisé dans le cadre du
+défi \textbf{CGI --- Nuit de l'Info}, sur le thème \emph{Ergonomie et
+Accessibilité}. La mission du défi consistait à intégrer, au cœur d'un projet
+principal, une fonctionnalité originale inspirée de l'univers du casino
+(roulette, jetons, cartes, bluff, probabilités...), apportant une réelle
+valeur ajoutée à l'utilisateur, exploitant une mécanique casino détournée de
+façon pertinente, et intégrant intelligemment une composante d'intelligence
+artificielle --- le tout sans qu'aucun argent réel n'intervienne.
+
+\textbf{Andiamo Bet} transforme cette contrainte en un \textbf{jeu de cartes à
+collectionner (TCG) pédagogique} : chaque carte enseigne une notion liée au
+numérique responsable et à l'accessibilité web, un « Croupier IA »
+adapte en temps réel la difficulté et les recommandations au niveau réel de
+l'utilisateur, et des mécaniques casino (roulette, bluff, synergies poker)
+habillent ludiquement cette progression --- avec des \textbf{Jetons de Savoir}
+entièrement virtuels, non achetables et non échangeables.
+
+\section{Architecture technique}
+
+\subsection{Vue d'ensemble}
+
+Le projet est une application full-stack : un frontend React 19/TypeScript
+communiquant en HTTPS/API avec un backend FastAPI (Python), qui s'appuie sur
+un moteur d'intelligence artificielle adaptatif et une base de données
+relationnelle (PostgreSQL en production, repli automatique SQLite en
+développement).
+
+\imgfig{13-diagramme-architecture-composants.png}{width=\textwidth}{Vue d'ensemble des composants du système}
+
+\subsection{Modèle de données}
+
+Le modèle relationnel centralise la progression du joueur (\texttt{PlayerPackState} :
+jetons, XP, niveau, maîtrise par catégorie, cartes révélées/collectées,
+synergies réclamées), ainsi que la traçabilité des événements de jeu
+(\texttt{GameEventLog}) et les cartes générées dynamiquement par l'IA
+(\texttt{CustomGeneratedCard}), toutes deux reliées à l'utilisateur
+(\texttt{User}).
+
+\begin{figure}[h!]
+\centering
+\includegraphics[height=0.80\textheight]{12-diagramme-er.png}
+\caption{Modèle entité-association (ER) de la base de données}
+\end{figure}
+
+\newpage
+\subsection{Pipeline de recommandation IA}
+
+Le cœur intelligent du projet est un moteur hybride : vectorisation TF-IDF du
+profil de maîtrise, similarité cosinus pour repérer les points faibles,
+régression de Ridge pour prédire l'intérêt pédagogique, puis sélection finale
+par un bandit manchot \textbf{UCB1} (Upper Confidence Bound), avec un
+« Pity Timer » garantissant une carte de haute rareté après plusieurs
+tirages infructueux. Une génération de carte bonus par LLM (OpenAI ou Gemini)
+vient compléter ce pipeline, avec repli local Scikit-learn si aucune clé API
+n'est fournie.
+
+\imgfig{11-diagramme-pipeline-ia.png}{width=\textwidth}{Pipeline de recommandation et de forge de cartes par IA}
+
+\subsection{Diagramme de séquence}
+
+Le diagramme ci-dessous illustre un parcours complet : tirage adaptatif d'une
+main de cartes, consultation du contenu pédagogique d'une carte, puis
+déclenchement d'un Duel de Bluff contre le Croupier IA. Un point essentiel de
+sécurité y est indiqué : \textbf{le tirage et la résolution du pari sont
+toujours calculés côté serveur}, jamais côté client, ce qui empêche toute
+triche sur les probabilités ou les gains.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[height=0.86\textheight]{10-diagramme-sequence.png}
+\caption{Diagramme de séquence : tirage de cartes et duel de bluff}
+\end{figure}
+
+\newpage
+\section{Fonctionnalités principales}
+
+\subsection{Profil, progression et jetons}
+
+Chaque joueur dispose d'un profil avec niveau, XP, jetons de savoir,
+badges débloqués et historique de progression --- aucune de ces valeurs
+n'étant convertible en argent réel.
+
+\imgfig{02-app-profil.png}{width=\textwidth}{Page Profil : XP, jetons, badges et courbe de progression}
+
+\subsection{Authentification obligatoire pour jouer}
+
+Une règle d'accès a été ajoutée : toute action de jeu (tirage de cartes,
+spin de roulette, ouverture de coffre) nécessite désormais une connexion ou
+la création d'un compte, garantissant que la progression est bien rattachée
+à un utilisateur identifié.
+
+\imgfig{03-app-connexion-modal.png}{width=0.85\textwidth}{Fenêtre de connexion / création de compte}
+
+\subsection{Roulette intelligente (Wonder Wheel)}
+
+La roulette propose des probabilités réelles (affichées en direct) pour
+chaque lot, et une recommandation personnalisée du Croupier IA ciblant les
+thèmes les moins maîtrisés par le joueur.
+
+\imgfig{05-app-roulette.png}{width=\textwidth}{Roulette intelligente avec recommandation IA et probabilités affichées}
+
+\subsection{Smart Cards --- Poker Skill Drop}
+
+Le jeu de cartes principal retourne des cartes thématiques expliquées à trois
+niveaux de difficulté (Débutant / Confirmé / Expert), adaptés automatiquement
+via l'algorithme BKT (Bayesian Knowledge Tracing) selon la maîtrise réelle du
+joueur. Le panneau « Style du Croupier IA » permet de choisir la
+personnalité de l'IA qui pilote les recommandations.
+
+\imgfig{06-app-cartes-mysteres.png}{width=\textwidth}{Smart Cards (Poker Skill Drop) et panneau du Croupier IA}
+
+\subsection{Classement et défis}
+
+Un classement global mélange des profils de démonstration (étiquetés
+« Démo ») et les vrais joueurs, aux côtés de défis quotidiens et
+hebdomadaires récompensés en jetons et en XP.
+
+\imgfig{07-app-classement.png}{width=\textwidth}{Classement et défis quotidiens/hebdomadaires}
+
+\subsection{Copilote IA}
+
+Un assistant conversationnel aide l'utilisateur à comprendre ses
+récompenses, génère des défis sur mesure et guide la navigation dans
+l'application.
+
+\imgfig{08-app-copilote-ia.png}{width=\textwidth}{Copilote IA ergonomique}
+
+\subsection{Notifications}
+
+Les événements de jeu (spin de roulette, défi terminé, récompense débloquée)
+génèrent des notifications contextuelles.
+
+\imgfig{09-app-notifications.png}{width=0.7\textwidth}{Centre de notifications}
+
+\section{Accessibilité et ergonomie}
+
+Conformément au thème du défi, l'application intègre directement plusieurs
+critères des \textbf{WCAG} (Web Content Accessibility Guidelines) :
+
+\begin{itemize}
+  \item bascule contraste élevé ;
+  \item mode « mouvement réduit » (désactive transitions et effets 3D) ;
+  \item police adaptée à la dyslexie et agrandissement du texte ;
+  \item navigation complète au clavier (raccourcis \texttt{D}/\texttt{R} pour
+        tirer des cartes, flèches pour le Konami Code) ;
+  \item attributs \texttt{aria-label}/\texttt{role} sur les composants
+        interactifs (boutons, menus déroulants, dialogues).
+\end{itemize}
+
+Le contenu pédagogique du jeu porte d'ailleurs lui-même sur ces notions
+(carte « Contraste \& Lisibilité WCAG », « Mouvement Réduit \& Confort »...),
+créant une cohérence entre le fond et la forme de l'application.
+
+\section{Sécurité}
+
+\begin{itemize}
+  \item \textbf{Aucun argent réel} : les Jetons de Savoir sont entièrement
+        virtuels, non achetables, non échangeables, contrainte respectée à
+        tous les niveaux (frontend, backend, base de données).
+  \item \textbf{Calcul côté serveur} : tirages, probabilités et résolutions
+        de paris sont calculés exclusivement côté backend (voir diagramme de
+        séquence, section 2.4), empêchant toute manipulation côté client.
+  \item \textbf{Authentification JWT} (+ support Keycloak OIDC optionnel),
+        avec hachage \texttt{pbkdf2\_sha256} des mots de passe.
+  \item \textbf{Limitation de débit (rate limiting)} sur les endpoints IA
+        (\texttt{/api/ai/*}) pour éviter les abus et maîtriser les coûts
+        d'appel aux API LLM externes.
+  \item \textbf{Secrets non committés} : le secret JWT de l'instance de
+        démonstration est généré aléatoirement au déploiement, jamais stocké
+        dans le dépôt Git.
+\end{itemize}
+
+\textbf{Point de vigilance identifié} : l'instance de démonstration est
+servie en HTTP simple (pas de certificat TLS), car elle est exposée via une
+adresse IP brute sans nom de domaine, et Let's Encrypt (source standard de
+certificats gratuits) exige un nom de domaine. Le navigateur affiche donc un
+avertissement « Non sécurisé », visible notamment sur le formulaire de
+connexion.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.75\textwidth]{04-app-http-warning.png}
+\caption{Avertissement navigateur : connexion HTTP non chiffrée sur l'IP de démonstration}
+\end{figure}
+
+Cette limitation est circonscrite à l'instance de démonstration temporaire
+(AWS Learner Lab) et n'affecte pas la sécurité du code applicatif lui-même ;
+une mise en production réelle nécessiterait un nom de domaine et un
+certificat TLS (ex. Let's Encrypt via Certbot, ou un certificat géré par un
+load balancer AWS).
+
+\section{Déploiement cloud}
+
+\subsection{Architecture de référence}
+
+Le schéma ci-dessous présente une architecture AWS cible robuste et
+hautement disponible (multi-AZ, load balancer, CDN, base de données
+managée) :
+
+\imgfig{01-architecture-aws-reference.png}{width=\textwidth}{Architecture AWS de référence (haute disponibilité)}
+
+\subsection{Déploiement réellement effectué}
+
+Pour la démonstration, dans le cadre d'une session \textbf{AWS Academy
+Learner Lab} à durée limitée, une version simplifiée et rapide à
+(re)provisionner a été retenue : une instance EC2 unique, sans load balancer
+ni base de données managée séparée (le backend utilise son repli SQLite
+automatique déjà prévu dans le code).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Champ} & \textbf{Valeur} \\
+\midrule
+Lien de démo & \url{http://54.189.107.82/} \\
+Région AWS & \texttt{us-west-2} (Oregon) \\
+Type d'instance & \texttt{t3.medium} \\
+Système & Ubuntu 22.04 LTS \\
+Serveur web & Nginx (reverse proxy vers l'API) \\
+Backend & FastAPI / Uvicorn (service systemd) \\
+Base de données & SQLite (repli automatique) \\
+\bottomrule
+\end{tabular}
+\caption{Paramètres du déploiement de démonstration}
+\end{table}
+
+\imgfig{01-ec2-instance.png}{width=0.95\textwidth}{Instance EC2 \texttt{andiamo-bet} --- état Running}
+
+\imgfig{03-security-group-rules.png}{width=0.95\textwidth}{Règles entrantes du groupe de sécurité (SSH, HTTP, API)}
+
+\imgfig{04-cloudwatch-monitoring.png}{width=0.95\textwidth}{Supervision CloudWatch (CPU, trafic réseau)}
+
+\subsection{Vérifications de disponibilité}
+
+\begin{lstlisting}[language=bash]
+$ curl -I http://54.189.107.82/
+HTTP/1.1 200 OK
+
+$ curl http://54.189.107.82/api/health
+{"status":"ok","backend":"FastAPI","database_dialect":"sqlite",
+ "ai_engine":"Python + Scikit-learn + OpenAI/LLM"}
+\end{lstlisting}
+
+\section{Qualité et tests}
+
+Le projet est accompagné d'une suite de tests automatisés, exécutée après
+chaque évolution significative :
+
+\begin{itemize}
+  \item \textbf{Frontend} : tests Vitest du moteur IA adaptatif (BKT, UCB1,
+        pity timer, synergies poker, paiements de bluff), ainsi que la
+        compilation TypeScript stricte et le build Vite.
+  \item \textbf{Backend} : tests Pytest de l'API FastAPI, de l'authentification
+        JWT et du moteur IA (8 tests, tous passants).
+\end{itemize}
+
+\section{Bilan par rapport à la grille d'évaluation}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{6.5cm}p{1.2cm}p{7cm}@{}}
+\toprule
+\textbf{Critère} & \textbf{Statut} & \textbf{Preuve} \\
+\midrule
+Intégrée au projet principal & Oui & Le TCG \textbf{est} l'application \\
+Valeur ajoutée réelle & Oui & Apprentissage adaptatif de l'accessibilité web \\
+Mécanique casino exploitée & Oui & Roulette, cartes, bluff, synergies poker \\
+Composante IA utile & Oui & BKT+UCB1, Scikit-learn, LLM optionnel \\
+Zéro argent réel & Oui & Jetons de Savoir virtuels, non échangeables \\
+Bonus : 404 thématisée & Oui & \texttt{Casino404Page} \\
+Bonus : mode aléatoire & Oui & « Coup de Poker » (tirage 100\% aléatoire) \\
+Bonus : avatars thématisés & Oui & 4 personnalités de Croupier IA \\
+Bonus : sons & Oui & Effets sonores (shuffle, jackpot, miss) \\
+Bonus : easter egg & Oui & Konami Code $\rightarrow$ carte collector débloquée \\
+Bonus démo en ligne & Oui & \url{http://54.189.107.82/} (ce rapport) \\
+\bottomrule
+\end{tabular}
+\caption{Correspondance entre les exigences du défi et les éléments livrés}
+\end{table}
+
+\section{Pistes d'amélioration}
+
+\begin{itemize}
+  \item Mettre en place un nom de domaine et un certificat TLS (HTTPS) pour
+        l'instance de démonstration.
+  \item Déployer une architecture plus résiliente (multi-AZ, base de données
+        managée) pour un usage en production, conformément au schéma de
+        référence présenté en section 6.1.
+  \item Étendre la suite de tests automatisés au nouveau mécanisme
+        d'authentification obligatoire avant de jouer.
+\end{itemize}
+
+\section{Conclusion}
+
+Le projet \textbf{Andiamo Bet} répond à l'ensemble des exigences du défi CGI
+--- Nuit de l'Info : une fonctionnalité casino intégrée au cœur du produit,
+porteuse d'une réelle valeur pédagogique, pilotée par une intelligence
+artificielle adaptative, sans aucun argent réel, et accessible en ligne pour
+démonstration. L'accent mis sur l'accessibilité (WCAG, mouvement réduit,
+navigation clavier) fait écho au thème du défi jusque dans le contenu
+pédagogique du jeu lui-même.
+
+\vspace{1cm}
+\begin{center}
+\textit{Rapport réalisé par Chaima Monastiri et Mohamed Farouk Ben Azouz.}
+\end{center}
+
+\end{document}

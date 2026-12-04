@@ -16,6 +16,10 @@ Application full-stack et module intégrable inspiré de l’univers du casino (
 > limitée : le lien peut devenir inaccessible si la session expire. Voir
 > [`deploy/README.md`](deploy/README.md) pour redéployer en quelques minutes.
 
+**Rapport de projet complet (PDF)** : [`deploy/rapport_final.pdf`](deploy/rapport_final.pdf)
+— architecture, diagrammes (séquence, pipeline IA, modèle de données),
+captures d'écran de l'application et du déploiement AWS.
+
 ## Architecture Technique
 
 | Composant | Technologies implémentées | Emplacement |
