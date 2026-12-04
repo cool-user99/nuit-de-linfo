@@ -157,6 +157,8 @@ interface SmartRouletteProps {
   language: LanguageCode;
   onSpinResult: (slice: WheelSlice) => void;
   onOpenCards?: () => void;
+  isAuthenticated: boolean;
+  onAuthRequired: () => void;
 }
 
 export const SmartRoulette: React.FC<SmartRouletteProps> = ({
@@ -166,6 +168,8 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
   spinHistory,
   onSpinResult,
   onOpenCards,
+  isAuthenticated,
+  onAuthRequired,
 }) => {
   const [subTab, setSubTab] = useState<'wheel' | 'chest'>('wheel');
   const [rotation, setRotation] = useState(0);
@@ -214,6 +218,10 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
 
   const triggerSpin = () => {
     if (isSpinning) return;
+    if (!isAuthenticated) {
+      onAuthRequired();
+      return;
+    }
     setIsSpinning(true);
     setBonusSpins((s) => Math.max(0, s - 1));
 
@@ -264,6 +272,10 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
 
   const handleOpenChest = () => {
     if (chestsCount <= 0) return;
+    if (!isAuthenticated) {
+      onAuthRequired();
+      return;
+    }
     setChestsCount((c) => c - 1);
     const chestSlice: WheelSlice = {
       id: 'chest-open',

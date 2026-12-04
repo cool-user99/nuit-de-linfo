@@ -15,6 +15,7 @@ interface BluffDuelModalProps {
     guessedTrue: boolean;
     isCorrect: boolean;
     netDelta: number;
+    rewardTokens: number;
   }) => void;
 }
 
@@ -84,6 +85,7 @@ export const BluffDuelModal: React.FC<BluffDuelModalProps> = ({
       guessedTrue,
       isCorrect,
       netDelta: payout.netDelta,
+      rewardTokens: payout.rewardTokens,
     });
   };
 

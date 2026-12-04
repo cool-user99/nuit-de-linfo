@@ -1,5 +1,11 @@
 # Andiamo Bet — Full-Stack TCG & Croupier IA
 
+> **Aucun argent réel n'intervient dans cette application.** Les Jetons de Savoir sont
+> entièrement virtuels : non achetables, non échangeables, et sans aucun lien avec un
+> moyen de paiement réel ou une plateforme de jeu d'argent. C'est une contrainte
+> explicite du sujet du défi CGI — Nuit de l'Info, respectée à tous les niveaux
+> (frontend, backend, base de données).
+
 Application full-stack et module intégrable inspiré de l’univers du casino (**Trading Card Game adaptatif, Jetons de Savoir sans argent réel, Duel de Bluff, Synergies Poker**) conçu pour le défi **CGI — Nuit de l’Info** (thème *Ergonomie et accessibilité*).
 
 ## Architecture Technique
@@ -16,21 +22,31 @@ Application full-stack et module intégrable inspiré de l’univers du casino (
 ## Lancer la stack en local (sans Docker)
 
 1. **Démarrer le backend FastAPI** :
+
+   PowerShell (Windows) :
    ```powershell
    cd backend
    .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
    ```
+
+   macOS / Linux :
+   ```bash
+   cd backend
+   ./.venv/bin/uvicorn app.main:app --reload --port 8000
+   ```
+
    Documentation Swagger : http://127.0.0.1:8000/docs
 
-2. **Démarrer le frontend React + Vite** (dans un second terminal) :
-   ```powershell
+2. **Démarrer le frontend React + Vite** (dans un second terminal, PowerShell comme macOS/Linux) :
+   ```bash
    npm run dev
    ```
    Application : http://localhost:5173/
 
 ## Lancer avec PostgreSQL + Keycloak (Docker Compose)
 
-```powershell
+Identique sous Windows, macOS et Linux :
+```bash
 docker compose up --build
 ```
 Services exposés :
@@ -40,6 +56,7 @@ Services exposés :
 
 ## Tests & Build
 
+PowerShell (Windows) :
 ```powershell
 # Tests backend (FastAPI + Scikit-learn + JWT + SQLAlchemy)
 backend\.venv\Scripts\pytest.exe backend\tests
@@ -48,3 +65,25 @@ backend\.venv\Scripts\pytest.exe backend\tests
 npm test
 npm run build
 ```
+
+macOS / Linux :
+```bash
+# Tests backend (FastAPI + Scikit-learn + JWT + SQLAlchemy)
+backend/.venv/bin/pytest backend/tests
+
+# Tests frontend (Vitest) + compilation TypeScript & Vite
+npm test
+npm run build
+```
+
+## Clé API du Croupier IA (OpenAI / Gemini)
+
+Le Croupier IA fonctionne sans aucune clé (repli local Scikit-learn). Pour activer les
+réponses en langage naturel (LLM), la clé API est saisie directement dans l'interface
+(champ masqué, `type="password"`, visible dans `CroupierPanel.tsx`), uniquement gardée
+en mémoire côté navigateur (état React) pendant la session en cours.
+
+C'est un choix de sécurité assumé : cette clé n'est **jamais persistée** (ni
+`localStorage`, ni cookie) et **jamais versionnée** dans le code ou un fichier de
+configuration. Elle n'est transmise au backend que dans le corps de la requête HTTP au
+moment de l'appel, pour cette seule requête.

@@ -80,4 +80,21 @@ describe('Adaptive AI Engine (BKT + UCB1 + Synergies)', () => {
     expect(summary.headline).toContain('Deck de 5 carte(s)');
     expect(summary.takeaways.length).toBeGreaterThan(0);
   });
+
+  // Exemple de test du jeu "Smart Cards" (Poker Skill Drop) : collecter 2 cartes
+  // du même thème doit former une "Paire" au sens poker, avec son bonus de jetons.
+  it('forms a poker "Paire" when 2 cards of the same category are collected', () => {
+    const sameCategoryCards = pack.cards.filter(
+      (c) => c.category === 'Accessibilité'
+    );
+    expect(sameCategoryCards.length).toBeGreaterThanOrEqual(2);
+
+    const collected = sameCategoryCards.slice(0, 2);
+    const synergies = detectSynergies(collected);
+
+    const paire = synergies.find((s) => s.pokerRank === 'Paire');
+    expect(paire).toBeDefined();
+    expect(paire?.bonusTokens).toBe(20);
+    expect(paire?.cardIds).toHaveLength(2);
+  });
 });

@@ -1,5 +1,5 @@
 import json
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -20,6 +20,7 @@ from .auth import (
 from .config import settings
 from .database import Base, engine, get_db, is_sqlite
 from .models import CustomGeneratedCard, GameEventLog, PlayerPackState, User
+from .rate_limit import RateLimiter, rate_limit_dependency
 from .schemas import (
     BluffResolveRequest,
     ChatRequest,
@@ -32,6 +33,29 @@ from .schemas import (
     TokenResponse,
     UserPublic,
 )
+
+# Plafonds anti-triche pour la synchronisation de profil (PUT /api/profile/{pack_id}) :
+# sans ces garde-fous, un client malveillant pourrait envoyer n'importe quelle valeur de
+# jetons/XP et fausser le classement (/api/leaderboard).
+MAX_TOKENS_DELTA_PER_SYNC = 500  # jetons gagnés OU misés autorisés en une seule synchronisation
+MAX_XP_DELTA_PER_SYNC = 1000  # XP gagnée autorisée en une seule synchronisation
+
+# Valeurs de départ du jeu (doivent rester alignées avec les defaults de PlayerPackState
+# et l'état initial du frontend dans adaptiveEngine.ts) : servent de référence pour la
+# toute première synchronisation d'un joueur, quand aucun état n'existe encore en base.
+INITIAL_TOKENS = 120
+INITIAL_TOTAL_EARNED = 120
+INITIAL_TOTAL_STAKED = 0
+INITIAL_XP = 0
+
+# Doit rester aligné avec le calcul de niveau du frontend (CasinoDeckHub.tsx) :
+# `Math.max(1, Math.floor(xp / 2000) + 1)`. Le niveau n'est jamais pris depuis le client.
+XP_PER_LEVEL = 2000
+
+
+def _level_from_xp(xp: int) -> int:
+    return max(1, xp // XP_PER_LEVEL + 1)
+
 
 Base.metadata.create_all(bind=engine)
 
@@ -66,6 +90,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Limite de base pour les 3 endpoints IA, et limite plus stricte pour ceux qui déclenchent
+# réellement un appel LLM (clé OpenAI du serveur ou fournie par le client) : voir rate_limit.py.
+_ai_base_limiter = RateLimiter(settings.ai_rate_limit_per_minute, window_seconds=60)
+_ai_llm_limiter = RateLimiter(settings.ai_llm_rate_limit_per_minute, window_seconds=60)
+_ai_base_rate_limit = Depends(rate_limit_dependency(_ai_base_limiter))
 
 
 @app.get("/api/health")
@@ -198,14 +228,65 @@ def sync_profile(
         .filter(PlayerPackState.user_id == user.id, PlayerPackState.pack_id == pack_id)
         .first()
     )
-    if not state:
+    is_new_state = state is None
+
+    # Référence de départ : l'état déjà en base, ou les valeurs initiales du jeu si le
+    # joueur n'a encore jamais synchronisé ce pack. On ne fait jamais confiance aux champs
+    # tokens/xp/level envoyés par le client sans les comparer à cette référence.
+    baseline_tokens = state.tokens if state else INITIAL_TOKENS
+    baseline_xp = state.xp if state else INITIAL_XP
+    baseline_total_earned = state.total_earned if state else INITIAL_TOTAL_EARNED
+    baseline_total_staked = state.total_staked if state else INITIAL_TOTAL_STAKED
+
+    delta_earned = req.total_earned - baseline_total_earned
+    delta_staked = req.total_staked - baseline_total_staked
+    delta_xp = req.xp - baseline_xp
+
+    if delta_earned < 0 or delta_staked < 0 or delta_xp < 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Progression invalide : les jetons gagnés, les jetons misés et l'XP sont "
+                "cumulatifs et ne peuvent pas régresser entre deux synchronisations."
+            ),
+        )
+
+    if delta_earned > MAX_TOKENS_DELTA_PER_SYNC or delta_staked > MAX_TOKENS_DELTA_PER_SYNC:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Progression de jetons incohérente : plus de {MAX_TOKENS_DELTA_PER_SYNC} "
+                "jetons gagnés ou misés en une seule synchronisation."
+            ),
+        )
+
+    if delta_xp > MAX_XP_DELTA_PER_SYNC:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Progression d'XP incohérente : plus de {MAX_XP_DELTA_PER_SYNC} XP gagnée "
+                "en une seule synchronisation."
+            ),
+        )
+
+    expected_tokens = baseline_tokens + delta_earned - delta_staked
+    if req.tokens != expected_tokens:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Solde de jetons incohérent avec l'historique des gains et des mises "
+                "envoyé par le client."
+            ),
+        )
+
+    if is_new_state:
         state = PlayerPackState(user_id=user.id, pack_id=pack_id)
         db.add(state)
 
     user.avatar_id = req.avatar_id
     state.tokens = req.tokens
     state.xp = req.xp
-    state.level = req.level
+    state.level = _level_from_xp(req.xp)
     state.total_earned = req.total_earned
     state.total_staked = req.total_staked
     state.pity_counter = req.pity_counter
@@ -219,7 +300,7 @@ def sync_profile(
     return {"saved": True, "pack_id": pack_id}
 
 
-@app.post("/api/ai/deal")
+@app.post("/api/ai/deal", dependencies=[_ai_base_rate_limit])
 def ai_deal(req: DealRequest):
     return compute_sklearn_recommendations(req)
 
@@ -245,12 +326,19 @@ def ai_bluff(req: BluffResolveRequest):
     }
 
 
-@app.post("/api/ai/forge-card")
+@app.post("/api/ai/forge-card", dependencies=[_ai_base_rate_limit])
 def ai_forge_card(
     req: ForgeCardRequest,
+    request: Request,
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
+    # forge-card appelle réellement un LLM dès qu'une clé OpenAI est disponible (serveur ou
+    # fournie par le client) : on applique alors une limite bien plus stricte que la limite
+    # de base, pour éviter d'en faire un relais LLM gratuit.
+    if (req.openai_api_key or settings.openai_api_key or "").strip():
+        _ai_llm_limiter.check(request)
+
     card_dict, source = forge_card_with_openai_or_local(
         pack_name=req.pack_name,
         pack_description=req.pack_description,
@@ -270,8 +358,13 @@ def ai_forge_card(
     return {"card": card_dict, "source": source}
 
 
-@app.post("/api/ai/chat")
-def ai_chat(req: ChatRequest):
+@app.post("/api/ai/chat", dependencies=[_ai_base_rate_limit])
+def ai_chat(req: ChatRequest, request: Request):
+    # Même logique que forge-card : limite stricte uniquement quand un appel LLM est
+    # réellement déclenché (clé serveur ou clé client présente).
+    if (req.openai_api_key or settings.openai_api_key or "").strip():
+        _ai_llm_limiter.check(request)
+
     return answer_assistant_chat(
         message=req.message,
         pack_name=req.pack_name,

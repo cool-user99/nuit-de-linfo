@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyRound, LogIn, LogOut, X } from 'lucide-react';
 import {
   AuthSession,
@@ -12,14 +12,22 @@ interface AuthBannerProps {
   session: AuthSession | null;
   health: BackendHealth | null;
   onSessionChange: (session: AuthSession | null) => void;
+  /** Incrémenté par le parent pour forcer l'ouverture de la fenêtre de connexion
+   *  (ex. quand une action de jeu exige d'être connecté). */
+  openRequestId?: number;
 }
 
 export const AuthBanner: React.FC<AuthBannerProps> = ({
   session,
   health,
   onSessionChange,
+  openRequestId,
 }) => {
   const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    if (openRequestId) setShowModal(true);
+  }, [openRequestId]);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -57,7 +65,7 @@ export const AuthBanner: React.FC<AuthBannerProps> = ({
         <button
           type="button"
           className="ergo-nav-btn"
-          style={{ marginTop: '0.5rem', color: '#fda4af' }}
+          style={{ color: '#fda4af' }}
           onClick={handleLogout}
         >
           <LogOut size={16} aria-hidden="true" />
@@ -67,7 +75,6 @@ export const AuthBanner: React.FC<AuthBannerProps> = ({
         <button
           type="button"
           className="ergo-nav-btn"
-          style={{ marginTop: '0.5rem' }}
           disabled={!health}
           onClick={() => setShowModal(true)}
           title={

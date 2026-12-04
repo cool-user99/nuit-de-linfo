@@ -7,6 +7,7 @@ import {
   Dices,
   Heart,
   Info,
+  LogOut,
   RefreshCw,
   ShieldAlert,
   Sparkles,
@@ -49,6 +50,8 @@ interface SmartCardsTableProps {
   onFlipCard: (card: CasinoCard) => void;
   onCollectCard: (card: CasinoCard) => void;
   onOpenBluff: (card: CasinoCard) => void;
+  isAuthenticated: boolean;
+  onAuthRequired: () => void;
 }
 
 export const SmartCardsTable: React.FC<SmartCardsTableProps> = ({
@@ -63,6 +66,8 @@ export const SmartCardsTable: React.FC<SmartCardsTableProps> = ({
   onFlipCard,
   onCollectCard,
   onOpenBluff,
+  isAuthenticated,
+  onAuthRequired,
 }) => {
   const [gameMode, setGameMode] = useState<'idle' | 'play' | 'learn'>('idle');
   const [secondsLeft, setSecondsLeft] = useState(120);
@@ -229,6 +234,22 @@ export const SmartCardsTable: React.FC<SmartCardsTableProps> = ({
                 {gameMode === 'play' ? 'Mode Apprentissage' : 'Mode Chrono'}
               </button>
             )}
+
+            {gameMode !== 'idle' && (
+              <button
+                type="button"
+                className="poker-hud-pill"
+                aria-label="Quitter la partie"
+                style={{ cursor: 'pointer', color: '#fca5a5', borderColor: '#fca5a5' }}
+                onClick={() => {
+                  setGameMode('idle');
+                  setActiveCard(null);
+                }}
+              >
+                <LogOut size={13} aria-hidden="true" />
+                Quitter
+              </button>
+            )}
           </div>
         </div>
 
@@ -254,7 +275,13 @@ export const SmartCardsTable: React.FC<SmartCardsTableProps> = ({
               <button
                 type="button"
                 className="poker-play-btn"
-                onClick={() => handleStartMode('play')}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    onAuthRequired();
+                    return;
+                  }
+                  handleStartMode('play');
+                }}
               >
                 PLAY GAME
               </button>

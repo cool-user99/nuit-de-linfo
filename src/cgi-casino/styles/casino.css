@@ -105,27 +105,115 @@
    Shell Principal : Sidebar + Workspace
    ========================================================================== */
 
-.cgi-app-shell {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+.cgi-app-shell-top {
+  display: block;
   min-height: 100vh;
 }
 
-@media (max-width: 960px) {
-  .cgi-app-shell {
-    grid-template-columns: 1fr;
-  }
-}
-
-.cgi-sidebar {
+.cgi-topnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   background: var(--bg-sidebar);
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
-  padding: 1.25rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.75rem 1.1rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.6rem;
   color: #f8fafc;
+}
+
+.cgi-topnav-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.cgi-topnav-list {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-width: 0;
+}
+
+.cgi-topnav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.78);
+  font-weight: 600;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cgi-topnav-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.cgi-topnav-btn:active {
+  transform: translateY(0);
+}
+
+.cgi-topnav-btn[aria-current='page'] {
+  background: linear-gradient(90deg, #d4af37 0%, #7a1f2b 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.35);
+}
+
+.cgi-topnav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.cgi-search-wrap.cgi-search-wrap--top {
+  flex: 0 1 200px;
+  max-width: 220px;
+  margin: 0;
+}
+
+.cgi-promo-gift-card.cgi-promo-gift-card--top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+@media (max-width: 960px) {
+  .cgi-topnav-row {
+    flex-wrap: wrap;
+  }
+
+  .cgi-topnav-list {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.2rem;
+  }
+
+  .cgi-search-wrap--top {
+    max-width: none;
+    flex: 1 1 160px;
+  }
 }
 
 .cgi-brand {
@@ -133,6 +221,11 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.25rem 0.35rem 0.75rem;
+}
+
+.cgi-brand.cgi-brand--top {
+  padding: 0;
+  flex-shrink: 0;
 }
 
 .cgi-logo-spade {
@@ -195,6 +288,13 @@
   border-left: 2px solid rgba(212, 175, 55, 0.35);
   display: grid;
   gap: 0.35rem;
+}
+
+/* Variante flottante : popover de la barre de navigation du haut, non inline */
+.cgi-search-dropdown.cgi-a11y-submenu {
+  margin: 0;
+  border-left: none;
+  width: 220px;
 }
 
 .cgi-a11y-mini-btn {
@@ -341,6 +441,51 @@
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+
+/* Bouton de connexion / déconnexion, utilisé dans la barre de navigation du haut */
+.ergo-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.3) inset,
+    0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: background 0.16s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+.ergo-nav-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg, #d4af37 0%, #7a1f2b 100%);
+  color: #ffffff;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+.ergo-nav-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ergo-nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.casino-root[data-reduced-motion='true'] .ergo-nav-btn {
+  transition: none;
+}
+.casino-root[data-reduced-motion='true'] .ergo-nav-btn:hover,
+.casino-root[data-reduced-motion='true'] .ergo-nav-btn:active {
+  transform: none;
 }
 
 .cgi-bell-badge {
@@ -821,6 +966,15 @@
   border-color: rgba(52, 211, 153, 0.4);
   background: rgba(52, 211, 153, 0.12);
   color: var(--accent-emerald);
+}
+
+/* Badge "Démo" (classement) : couleurs issues des variables de thème, pour rester lisible
+   en mode contraste élevé et ne jamais dépendre de la seule couleur (le texte le dit déjà). */
+.pill-badge--demo {
+  border-color: var(--border-subtle);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-style: italic;
 }
 
 .casino-layout {
@@ -1663,4 +1817,127 @@
   color: rgba(203, 213, 225, 0.45);
   align-items: center;
   justify-content: center;
+}
+
+/* ==========================================================================
+   Effets 3D : relief sur les panneaux, bascule sur les boutons, inclinaison
+   des cartes. Désactivés quand data-reduced-motion='true' (confort visuel).
+   ========================================================================== */
+
+.glass-card,
+.ergo-surface-card,
+.croupier-panel,
+.table-toolbar,
+.wonder-side-card,
+.poker-table-shell,
+.casino-modal,
+.wonder-center-stage {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.35) inset,
+    0 16px 36px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.poker-play-btn,
+.poker-learn-btn,
+.stake-btn,
+.wonder-ctrl-btn,
+.wonder-spin-hub {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.25) inset,
+    0 6px 14px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-ghost:hover:not(:disabled),
+.poker-play-btn:hover,
+.poker-learn-btn:hover,
+.stake-btn:hover:not(:disabled),
+.wonder-ctrl-btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.poker-play-btn:active,
+.poker-learn-btn:active,
+.stake-btn:active:not(:disabled),
+.wonder-ctrl-btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.wonder-spin-hub:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+/* Inclinaison 3D des cartes à jouer au survol (tapis de poker) */
+.poker-felt-canvas {
+  perspective: 1400px;
+}
+
+.playing-card-btn {
+  transform-style: preserve-3d;
+}
+
+.playing-card-btn:hover {
+  transform: translateY(-6px) rotateX(6deg) rotateY(-4deg);
+  box-shadow: 0 22px 38px rgba(0, 0, 0, 0.5);
+}
+
+.playing-card-btn:active {
+  transform: translateY(-1px) rotateX(2deg) rotateY(-1deg) scale(0.99);
+}
+
+/* Confort visuel : aucune bascule/relief animé si le mouvement réduit est activé */
+.casino-root[data-reduced-motion='true'] .glass-card,
+.casino-root[data-reduced-motion='true'] .ergo-surface-card,
+.casino-root[data-reduced-motion='true'] .croupier-panel,
+.casino-root[data-reduced-motion='true'] .table-toolbar,
+.casino-root[data-reduced-motion='true'] .wonder-side-card,
+.casino-root[data-reduced-motion='true'] .poker-table-shell,
+.casino-root[data-reduced-motion='true'] .casino-modal,
+.casino-root[data-reduced-motion='true'] .wonder-center-stage,
+.casino-root[data-reduced-motion='true'] .btn-primary,
+.casino-root[data-reduced-motion='true'] .btn-secondary,
+.casino-root[data-reduced-motion='true'] .btn-ghost,
+.casino-root[data-reduced-motion='true'] .poker-play-btn,
+.casino-root[data-reduced-motion='true'] .poker-learn-btn,
+.casino-root[data-reduced-motion='true'] .stake-btn,
+.casino-root[data-reduced-motion='true'] .wonder-ctrl-btn,
+.casino-root[data-reduced-motion='true'] .cgi-topnav-btn,
+.casino-root[data-reduced-motion='true'] .playing-card-btn {
+  transition: none;
+}
+
+.casino-root[data-reduced-motion='true'] .btn-primary:hover,
+.casino-root[data-reduced-motion='true'] .btn-secondary:hover,
+.casino-root[data-reduced-motion='true'] .btn-ghost:hover,
+.casino-root[data-reduced-motion='true'] .poker-play-btn:hover,
+.casino-root[data-reduced-motion='true'] .stake-btn:hover,
+.casino-root[data-reduced-motion='true'] .wonder-ctrl-btn:hover,
+.casino-root[data-reduced-motion='true'] .cgi-topnav-btn:hover,
+.casino-root[data-reduced-motion='true'] .playing-card-btn:hover,
+.casino-root[data-reduced-motion='true'] .btn-primary:active,
+.casino-root[data-reduced-motion='true'] .btn-secondary:active,
+.casino-root[data-reduced-motion='true'] .btn-ghost:active,
+.casino-root[data-reduced-motion='true'] .poker-play-btn:active,
+.casino-root[data-reduced-motion='true'] .stake-btn:active,
+.casino-root[data-reduced-motion='true'] .wonder-ctrl-btn:active,
+.casino-root[data-reduced-motion='true'] .playing-card-btn:active {
+  transform: none;
+}
+
+.casino-root[data-reduced-motion='true'] .wonder-spin-hub:active {
+  transform: translate(-50%, -50%);
 }

@@ -26,6 +26,9 @@ export interface BackendHealth {
   keycloak_configured: boolean;
 }
 
+// Clé localStorage volontairement laissée sous l'ancien nom du projet ("all_in_ux") :
+// la renommer déconnecterait silencieusement tous les joueurs ayant déjà une session
+// enregistrée dans leur navigateur, sans aucun bénéfice pour l'utilisateur.
 const TOKEN_STORAGE_KEY = 'all_in_ux_jwt_session';
 
 export function loadStoredSession(): AuthSession | null {

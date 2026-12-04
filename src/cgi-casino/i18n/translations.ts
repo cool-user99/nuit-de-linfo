@@ -63,6 +63,8 @@ export const TRANSLATIONS: Record<
       you: string;
       rank: string;
       player: string;
+      demoBadge: string;
+      demoBadgeAria: string;
     };
     assistant: {
       title: string;
@@ -139,6 +141,8 @@ export const TRANSLATIONS: Record<
       you: 'Vous',
       rank: 'Rang',
       player: 'Participant',
+      demoBadge: 'Démo',
+      demoBadgeAria: 'Entrée de démonstration — joueur fictif, pas un score réel',
     },
     assistant: {
       title: 'Copilote IA Ergonomique',
@@ -214,6 +218,8 @@ export const TRANSLATIONS: Record<
       you: 'You',
       rank: 'Rank',
       player: 'Player',
+      demoBadge: 'Demo',
+      demoBadgeAria: 'Demo entry — fictional player, not a real score',
     },
     assistant: {
       title: 'Cognitive AI Co-Pilot',
@@ -289,6 +295,8 @@ export const TRANSLATIONS: Record<
       you: 'Tú',
       rank: 'Puesto',
       player: 'Jugador',
+      demoBadge: 'Demo',
+      demoBadgeAria: 'Entrada de demostración — jugador ficticio, no una puntuación real',
     },
     assistant: {
       title: 'Asistente IA Ergonómico',

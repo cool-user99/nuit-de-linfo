@@ -7,9 +7,7 @@ import {
   Bot,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
   Compass,
-  FileJson,
   Heart,
   Layers,
   Moon,
@@ -57,7 +55,6 @@ import {
   CasinoDeckHubProps,
   DealResult,
   DealerAvatarId,
-  DeckPack,
   ExplanationLevel,
   LeaderboardEntry,
   RewardHistoryEntry,
@@ -84,7 +81,6 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
   pack,
   availablePacks = [],
   onSelectPack,
-  onImportCustomPack,
   geminiApiKey = '',
   initialTokens = 2350,
   onEvent,
@@ -151,11 +147,10 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(2);
   const [showA11yMenu, setShowA11yMenu] = useState(false);
-  const [jsonDraft, setJsonDraft] = useState(() => JSON.stringify(pack, null, 2));
-  const [jsonError, setJsonError] = useState<string | null>(null);
 
   const [health, setHealth] = useState<BackendHealth | null>(null);
   const [session, setSession] = useState<AuthSession | null>(() => loadStoredSession());
+  const [authPromptId, setAuthPromptId] = useState(0);
 
   const [a11y, setA11y] = useState<AccessibilitySettings>(() => {
     const prefersReduced =
@@ -178,6 +173,14 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
   const showFeedbackToast = useCallback((message: string, kind: 'success' | 'info' = 'success') => {
     setToast({ message, kind });
   }, []);
+
+  // Règle d'accès : il faut être connecté (ou avoir créé un compte) pour jouer.
+  const requireAuth = useCallback(() => {
+    if (session) return true;
+    setAuthPromptId((n) => n + 1);
+    showFeedbackToast('Connectez-vous ou créez un compte pour jouer.', 'info');
+    return false;
+  }, [session, showFeedbackToast]);
 
   useEffect(() => {
     if (!toast) return;
@@ -255,7 +258,6 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
     setBluffCard(null);
     setClaimedSynergies([]);
     setDeal(dealAdaptiveHand(pack, freshProfile));
-    setJsonDraft(JSON.stringify(pack, null, 2));
     setLiveAnnouncement(`Nouveau sabot chargé : ${pack.name}.`);
 
     if (session?.accessToken) {
@@ -420,6 +422,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
 
   const handleDeal = useCallback(
     async (randomMode = false) => {
+      if (!requireAuth()) return;
       casinoSounds.playShuffle(a11y.soundEnabled);
 
       let nextDeal: DealResult;
@@ -452,7 +455,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
       onEvent?.({ type: 'deal_drawn', payload: evtPayload });
       void sendBackendEvent(pack.id, 'deal_drawn', evtPayload, session?.accessToken);
     },
-    [a11y.soundEnabled, effectivePack, health, onEvent, pack.id, profile, session?.accessToken]
+    [a11y.soundEnabled, effectivePack, health, onEvent, pack.id, profile, requireAuth, session?.accessToken]
   );
 
   const handleFlipCard = useCallback(
@@ -526,6 +529,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
       guessedTrue: boolean;
       isCorrect: boolean;
       netDelta: number;
+      rewardTokens: number;
     }) => {
       if (result.isCorrect) {
         casinoSounds.playWinJackpot(a11y.soundEnabled);
@@ -549,9 +553,13 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
           result.isCorrect && !result.card.bluff.isTrue
         );
 
+        // Jetons gagnés en jeu (hors mise déjà comptée) : sert à garder tokens === totalEarned - totalStaked,
+        // invariant vérifié côté serveur (sync_profile) pour détecter toute falsification du solde.
+        let consolationBonus = 0;
         let nextTokens = Math.max(0, updated.tokens + result.netDelta);
         if (nextTokens < 10) {
-          nextTokens += 15;
+          consolationBonus = 15;
+          nextTokens += consolationBonus;
         }
 
         const nextCollected =
@@ -564,7 +572,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
           tokens: nextTokens,
           totalStaked: updated.totalStaked + result.stake,
           totalEarned:
-            result.netDelta > 0 ? updated.totalEarned + result.netDelta : updated.totalEarned,
+            updated.totalEarned + (result.isCorrect ? result.rewardTokens : 0) + consolationBonus,
           collectedCardIds: nextCollected,
         };
       });
@@ -781,20 +789,6 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
     return sidebarMenu.filter((item) => item.label.toLowerCase().includes(q));
   }, [searchQuery, sidebarMenu]);
 
-  const handleApplyJson = () => {
-    setJsonError(null);
-    try {
-      const parsed = JSON.parse(jsonDraft) as DeckPack;
-      if (!parsed.id || !parsed.name || !Array.isArray(parsed.cards) || parsed.cards.length === 0) {
-        throw new Error('Le JSON doit contenir id, name et un tableau cards non vide.');
-      }
-      onImportCustomPack?.(parsed);
-      showFeedbackToast(`Pack « ${parsed.name} » chargé dans le TCG !`);
-    } catch (err) {
-      setJsonError(err instanceof Error ? err.message : 'JSON invalide.');
-    }
-  };
-
   return (
     <MotionConfig reducedMotion={a11y.reducedMotion ? 'always' : 'user'}>
       <section
@@ -804,146 +798,245 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
         data-reduced-motion={a11y.reducedMotion}
         data-dyslexic={a11y.dyslexicFont}
         data-large-text={a11y.largeText}
-        aria-label={`CGI Play Learn Progress : ${pack.name}`}
+        aria-label={`Andiamo Bet : ${pack.name}`}
       >
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {liveAnnouncement}
         </div>
 
-        <div className="cgi-app-shell">
-          {/* SIDEBAR GAUCHE (Design exact CGI Play • Learn • Progress) */}
-          <aside className="cgi-sidebar" aria-label="Navigation principale">
-            <div>
-              <div className="cgi-brand">
-                <div className="cgi-logo-spade" aria-hidden="true">
-                  ♠
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 900, fontSize: '1.15rem', letterSpacing: '0.02em' }}>
-                    Andiamo<span style={{ color: '#f0d57a' }}> Bet</span>
+        <div className="cgi-app-shell-top">
+          <div className="cgi-workspace">
+            {/* BARRE DE NAVIGATION PRINCIPALE EN HAUT DE PAGE (marque + onglets + actions) */}
+            <header className="cgi-topnav" aria-label="Navigation principale">
+              <div className="cgi-topnav-row">
+                <div className="cgi-brand cgi-brand--top">
+                  <div className="cgi-logo-spade" aria-hidden="true">
+                    ♠
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: 'rgba(226,232,240,0.72)' }}>
-                    Play • Learn • Progress
+                  <div>
+                    <div style={{ fontWeight: 900, fontSize: '1.05rem', letterSpacing: '0.02em' }}>
+                      Andiamo<span style={{ color: '#f0d57a' }}> Bet</span>
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: 'rgba(226,232,240,0.72)' }}>
+                      Play • Learn • Progress
+                    </div>
                   </div>
                 </div>
-                <ChevronLeft size={16} color="#94a3b8" aria-hidden="true" />
-              </div>
 
-              <nav className="cgi-nav-list" aria-label="Menu principal">
-                {sidebarMenu.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="cgi-nav-btn"
-                    aria-current={activeTab === item.id ? 'page' : undefined}
-                    onClick={() => setActiveTab(item.id)}
-                  >
-                    <span className="cgi-nav-left">
+                <nav className="cgi-topnav-list" aria-label="Menu principal">
+                  {sidebarMenu.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="cgi-topnav-btn"
+                      aria-current={activeTab === item.id ? 'page' : undefined}
+                      onClick={() => setActiveTab(item.id)}
+                    >
                       {item.icon}
                       <span>{item.label}</span>
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  ))}
+                </nav>
 
-                {/* Accordéon Accessibilité dans la sidebar */}
-                <div>
-                  <button
-                    type="button"
-                    className="cgi-nav-btn"
-                    aria-expanded={showA11yMenu}
-                    onClick={() => setShowA11yMenu((p) => !p)}
-                  >
-                    <span className="cgi-nav-left">
-                      <Accessibility size={17} aria-hidden="true" />
-                      <span>Accessibilité</span>
-                    </span>
-                    <ChevronDown
-                      size={15}
-                      style={{
-                        transform: showA11yMenu ? 'rotate(180deg)' : 'none',
-                        transition: 'transform 0.18s',
-                      }}
+                <div className="cgi-topnav-actions">
+                  <div className="cgi-search-wrap cgi-search-wrap--top">
+                    <Search
+                      size={16}
+                      color="#94a3b8"
+                      style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)' }}
                       aria-hidden="true"
                     />
+                    <label htmlFor="cgi-search-input" className="sr-only">
+                      Rechercher une fonctionnalité
+                    </label>
+                    <input
+                      id="cgi-search-input"
+                      type="search"
+                      className="cgi-search-input"
+                      placeholder="Rechercher..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                    {searchableItems.length > 0 && (
+                      <div className="cgi-search-dropdown" role="listbox">
+                        {searchableItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className="cgi-nav-btn"
+                            onClick={() => {
+                              setActiveTab(item.id);
+                              setSearchQuery('');
+                            }}
+                          >
+                            <span className="cgi-nav-left">
+                              {item.icon}
+                              <span>{item.label}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ position: 'relative' }}>
+                    <button
+                      type="button"
+                      className="cgi-bell-btn"
+                      aria-label="Notifications"
+                      aria-expanded={showNotifications}
+                      onClick={() => {
+                        setShowNotifications((p) => !p);
+                        setUnreadCount(0);
+                      }}
+                    >
+                      <Bell size={17} aria-hidden="true" />
+                      {unreadCount > 0 && <span className="cgi-bell-badge">{unreadCount}</span>}
+                    </button>
+
+                    {showNotifications && (
+                      <div
+                        className="cgi-search-dropdown"
+                        style={{ width: '280px', left: 'auto', right: 0, padding: '0.75rem' }}
+                      >
+                        <div style={{ fontWeight: 800, fontSize: '0.84rem', marginBottom: '0.45rem' }}>
+                          Notifications récentes
+                        </div>
+                        {rewardHistory.slice(0, 3).map((r) => (
+                          <div
+                            key={r.id}
+                            style={{
+                              fontSize: '0.78rem',
+                              padding: '0.35rem 0',
+                              borderBottom: '1px solid var(--border-subtle)',
+                            }}
+                          >
+                            {r.label}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ position: 'relative' }}>
+                    <button
+                      type="button"
+                      className="cgi-bell-btn"
+                      aria-label="Accessibilité"
+                      aria-expanded={showA11yMenu}
+                      onClick={() => setShowA11yMenu((p) => !p)}
+                    >
+                      <Accessibility size={17} aria-hidden="true" />
+                    </button>
+
+                    {showA11yMenu && (
+                      <div
+                        className="cgi-search-dropdown cgi-a11y-submenu"
+                        style={{ width: '220px', left: 'auto', right: 0 }}
+                      >
+                        <button
+                          type="button"
+                          className="cgi-a11y-mini-btn"
+                          aria-pressed={a11y.highContrast}
+                          onClick={() => setA11y((p) => ({ ...p, highContrast: !p.highContrast }))}
+                        >
+                          <span>Contraste élevé</span>
+                          <span>{a11y.highContrast ? 'ON' : 'OFF'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cgi-a11y-mini-btn"
+                          aria-pressed={a11y.reducedMotion}
+                          onClick={() => setA11y((p) => ({ ...p, reducedMotion: !p.reducedMotion }))}
+                        >
+                          <span>Mouvement réduit</span>
+                          <span>{a11y.reducedMotion ? 'ON' : 'OFF'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cgi-a11y-mini-btn"
+                          aria-pressed={a11y.dyslexicFont}
+                          onClick={() => setA11y((p) => ({ ...p, dyslexicFont: !p.dyslexicFont }))}
+                        >
+                          <span>Confort lecture</span>
+                          <span>{a11y.dyslexicFont ? 'ON' : 'OFF'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cgi-a11y-mini-btn"
+                          aria-pressed={a11y.largeText}
+                          onClick={() => setA11y((p) => ({ ...p, largeText: !p.largeText }))}
+                        >
+                          <span>Texte agrandi</span>
+                          <span>{a11y.largeText ? 'ON' : 'OFF'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cgi-a11y-mini-btn"
+                          aria-pressed={a11y.soundEnabled}
+                          onClick={() => setA11y((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
+                        >
+                          <span>Effets sonores</span>
+                          <span>{a11y.soundEnabled ? 'ON' : 'OFF'}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="cgi-theme-switch"
+                    aria-pressed={a11y.themeMode === 'dark'}
+                    aria-label="Basculer entre mode clair et mode sombre"
+                    onClick={() =>
+                      setA11y((p) => ({
+                        ...p,
+                        themeMode: p.themeMode === 'dark' ? 'light' : 'dark',
+                      }))
+                    }
+                  >
+                    <Sun size={14} color="#facc15" aria-hidden="true" />
+                    <div className="cgi-switch-track">
+                      <div className="cgi-switch-thumb" />
+                    </div>
+                    <Moon size={14} color="#cbd5e1" aria-hidden="true" />
                   </button>
 
-                  {showA11yMenu && (
-                    <div className="cgi-a11y-submenu">
-                      <button
-                        type="button"
-                        className="cgi-a11y-mini-btn"
-                        aria-pressed={a11y.highContrast}
-                        onClick={() => setA11y((p) => ({ ...p, highContrast: !p.highContrast }))}
-                      >
-                        <span>Contraste élevé</span>
-                        <span>{a11y.highContrast ? 'ON' : 'OFF'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="cgi-a11y-mini-btn"
-                        aria-pressed={a11y.reducedMotion}
-                        onClick={() => setA11y((p) => ({ ...p, reducedMotion: !p.reducedMotion }))}
-                      >
-                        <span>Mouvement réduit</span>
-                        <span>{a11y.reducedMotion ? 'ON' : 'OFF'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="cgi-a11y-mini-btn"
-                        aria-pressed={a11y.dyslexicFont}
-                        onClick={() => setA11y((p) => ({ ...p, dyslexicFont: !p.dyslexicFont }))}
-                      >
-                        <span>Confort lecture</span>
-                        <span>{a11y.dyslexicFont ? 'ON' : 'OFF'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="cgi-a11y-mini-btn"
-                        aria-pressed={a11y.largeText}
-                        onClick={() => setA11y((p) => ({ ...p, largeText: !p.largeText }))}
-                      >
-                        <span>Texte agrandi</span>
-                        <span>{a11y.largeText ? 'ON' : 'OFF'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="cgi-a11y-mini-btn"
-                        aria-pressed={a11y.soundEnabled}
-                        onClick={() => setA11y((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
-                      >
-                        <span>Effets sonores</span>
-                        <span>{a11y.soundEnabled ? 'ON' : 'OFF'}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </nav>
-            </div>
+                  <button
+                    type="button"
+                    className="cgi-user-chip"
+                    onClick={() => setActiveTab('profile')}
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #d4af37, #7a1f2b)',
+                        display: 'grid',
+                        placeItems: 'center',
+                        fontSize: '0.9rem',
+                      }}
+                    >
+                      👩‍💻
+                    </span>
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </button>
 
-            {/* Bas de sidebar : Switch Soleil/Lune + Carte Cadeau + Connexion */}
-            <div style={{ display: 'grid', gap: '0.85rem' }}>
+                  <AuthBanner
+                    session={session}
+                    health={health}
+                    onSessionChange={setSession}
+                    openRequestId={authPromptId}
+                  />
+                </div>
+              </div>
+
+              {/* Carte promo défis, repliée sous la nav principale */}
               <button
                 type="button"
-                className="cgi-theme-switch"
-                aria-pressed={a11y.themeMode === 'dark'}
-                aria-label="Basculer entre mode clair et mode sombre"
-                onClick={() =>
-                  setA11y((p) => ({
-                    ...p,
-                    themeMode: p.themeMode === 'dark' ? 'light' : 'dark',
-                  }))
-                }
-              >
-                <Sun size={14} color="#facc15" aria-hidden="true" />
-                <div className="cgi-switch-track">
-                  <div className="cgi-switch-thumb" />
-                </div>
-                <Moon size={14} color="#cbd5e1" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                className="cgi-promo-gift-card"
+                className="cgi-promo-gift-card cgi-promo-gift-card--top"
                 onClick={() => setActiveTab('challenges')}
               >
                 <span style={{ fontSize: '1.1rem' }} aria-hidden="true">
@@ -952,123 +1045,10 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, lineHeight: 1.35 }}>
                   Relevez plus de défis et gagnez des récompenses !
                 </span>
-                <span style={{ fontSize: '2rem' }} aria-hidden="true">
+                <span style={{ fontSize: '1.4rem' }} aria-hidden="true">
                   🎁
                 </span>
               </button>
-
-              <AuthBanner
-                session={session}
-                health={health}
-                onSessionChange={setSession}
-              />
-            </div>
-          </aside>
-
-          {/* WORKSPACE DROIT */}
-          <div className="cgi-workspace">
-            {/* TOPBAR : Recherche centrée + Cloche + Avatar */}
-            <header className="cgi-topbar">
-              <div className="cgi-search-wrap">
-                <Search
-                  size={16}
-                  color="#94a3b8"
-                  style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)' }}
-                  aria-hidden="true"
-                />
-                <label htmlFor="cgi-search-input" className="sr-only">
-                  Rechercher une fonctionnalité
-                </label>
-                <input
-                  id="cgi-search-input"
-                  type="search"
-                  className="cgi-search-input"
-                  placeholder="Rechercher une fonctionnalité..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                {searchableItems.length > 0 && (
-                  <div className="cgi-search-dropdown" role="listbox">
-                    {searchableItems.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className="cgi-nav-btn"
-                        onClick={() => {
-                          setActiveTab(item.id);
-                          setSearchQuery('');
-                        }}
-                      >
-                        <span className="cgi-nav-left">
-                          {item.icon}
-                          <span>{item.label}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="cgi-topbar-actions">
-                <button
-                  type="button"
-                  className="cgi-bell-btn"
-                  aria-label="Notifications"
-                  aria-expanded={showNotifications}
-                  onClick={() => {
-                    setShowNotifications((p) => !p);
-                    setUnreadCount(0);
-                  }}
-                >
-                  <Bell size={17} aria-hidden="true" />
-                  {unreadCount > 0 && <span className="cgi-bell-badge">{unreadCount}</span>}
-                </button>
-
-                {showNotifications && (
-                  <div
-                    className="cgi-search-dropdown"
-                    style={{ width: '280px', left: 'auto', right: 0, padding: '0.75rem' }}
-                  >
-                    <div style={{ fontWeight: 800, fontSize: '0.84rem', marginBottom: '0.45rem' }}>
-                      Notifications récentes
-                    </div>
-                    {rewardHistory.slice(0, 3).map((r) => (
-                      <div
-                        key={r.id}
-                        style={{
-                          fontSize: '0.78rem',
-                          padding: '0.35rem 0',
-                          borderBottom: '1px solid var(--border-subtle)',
-                        }}
-                      >
-                        {r.label}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  className="cgi-user-chip"
-                  onClick={() => setActiveTab('profile')}
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #d4af37, #7a1f2b)',
-                      display: 'grid',
-                      placeItems: 'center',
-                      fontSize: '0.9rem',
-                    }}
-                  >
-                    👩‍💻
-                  </span>
-                  <ChevronDown size={14} aria-hidden="true" />
-                </button>
-              </div>
             </header>
 
             {/* CONTENU PRINCIPAL */}
@@ -1123,6 +1103,8 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                       language={language}
                       onSpinResult={handleRouletteResult}
                       onOpenCards={() => setActiveTab('cards')}
+                      isAuthenticated={!!session}
+                      onAuthRequired={requireAuth}
                     />
                   </motion.div>
                 )}
@@ -1147,6 +1129,8 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                       onFlipCard={handleFlipCard}
                       onCollectCard={handleCollectCard}
                       onOpenBluff={setBluffCard}
+                      isAuthenticated={!!session}
+                      onAuthRequired={requireAuth}
                     />
 
                     <CroupierPanel
@@ -1279,43 +1263,6 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                         </div>
                       )}
 
-                      {onImportCustomPack && (
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.45rem' }}>
-                            <FileJson size={16} color="#facc15" aria-hidden="true" />
-                            Adapter au JSON de votre projet principal
-                          </div>
-                          <textarea
-                            aria-label="JSON du pack TCG"
-                            value={jsonDraft}
-                            onChange={(e) => setJsonDraft(e.target.value)}
-                            rows={7}
-                            style={{
-                              width: '100%',
-                              padding: '0.75rem',
-                              borderRadius: '10px',
-                              border: '1px solid var(--border-subtle)',
-                              background: 'var(--surface-soft)',
-                              color: 'var(--text-primary)',
-                              fontFamily: 'monospace',
-                              fontSize: '0.8rem',
-                            }}
-                          />
-                          {jsonError && (
-                            <p role="alert" style={{ color: '#fb7185', margin: '0.4rem 0 0' }}>
-                              {jsonError}
-                            </p>
-                          )}
-                          <button
-                            type="button"
-                            className="btn-primary"
-                            style={{ marginTop: '0.65rem' }}
-                            onClick={handleApplyJson}
-                          >
-                            Charger ce contenu dans le TCG
-                          </button>
-                        </div>
-                      )}
                     </section>
                   </motion.div>
                 )}

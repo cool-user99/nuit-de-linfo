@@ -85,6 +85,15 @@ export const LeaderboardChallenges: React.FC<LeaderboardChallengesProps> = ({
                   <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>
                     {player.username}
                     {player.username === username ? ` (${t.you})` : ''}
+                    {!player.is_real_user && (
+                      <span
+                        className="pill-badge pill-badge--demo"
+                        style={{ marginLeft: '0.4rem', verticalAlign: 'middle' }}
+                        aria-label={t.demoBadgeAria}
+                      >
+                        {t.demoBadge}
+                      </span>
+                    )}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--accent-gold)', fontWeight: 700 }}>
                     {player.xp} XP
@@ -112,7 +121,16 @@ export const LeaderboardChallenges: React.FC<LeaderboardChallengesProps> = ({
                     <tr key={row.username} className={isMe ? 'ergo-table-me' : ''}>
                       <td>#{idx + 1}</td>
                       <td>
-                        <strong>{row.username}</strong> {isMe && <span className="pill-badge">{t.you}</span>}
+                        <strong>{row.username}</strong>{' '}
+                        {isMe && <span className="pill-badge">{t.you}</span>}
+                        {!row.is_real_user && (
+                          <span
+                            className="pill-badge pill-badge--demo"
+                            aria-label={t.demoBadgeAria}
+                          >
+                            {t.demoBadge}
+                          </span>
+                        )}
                       </td>
                       <td style={{ fontFamily: 'var(--font-mono)' }}>{row.xp}</td>
                       <td style={{ fontFamily: 'var(--font-mono)' }}>{row.tokens}</td>

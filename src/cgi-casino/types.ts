@@ -173,8 +173,6 @@ export interface CasinoDeckHubProps {
   availablePacks?: DeckPack[];
   /** Callback de changement de pack thématique */
   onSelectPack?: (packId: string) => void;
-  /** Callback pour importer un JSON personnalisé */
-  onImportCustomPack?: (pack: DeckPack) => void;
   /** Clé API Gemini optionnelle si fournie par l'application hôte */
   geminiApiKey?: string;
   /** Jetons initiaux (aucun argent réel) */
