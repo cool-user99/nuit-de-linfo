@@ -8,6 +8,14 @@
 
 Application full-stack et module intégrable inspiré de l’univers du casino (**Trading Card Game adaptatif, Jetons de Savoir sans argent réel, Duel de Bluff, Synergies Poker**) conçu pour le défi **CGI — Nuit de l’Info** (thème *Ergonomie et accessibilité*).
 
+## Démo en ligne
+
+**http://54.189.107.82/** — instance déployée sur AWS (EC2 + Nginx + FastAPI).
+
+> ⚠️ Déployée depuis un environnement AWS Academy Learner Lab à durée de session
+> limitée : le lien peut devenir inaccessible si la session expire. Voir
+> [`deploy/README.md`](deploy/README.md) pour redéployer en quelques minutes.
+
 ## Architecture Technique
 
 | Composant | Technologies implémentées | Emplacement |
