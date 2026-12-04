@@ -26,7 +26,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: 'COFFRE',
     icon: '🧰',
     probability: 8,
-    color: '#c026d3',
+    color: '#7a1f2b',
     tokensDelta: 40,
     xpDelta: 60,
     chestDelta: 1,
@@ -38,7 +38,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: 'BADGE',
     icon: '🏅',
     probability: 7,
-    color: '#3b0764',
+    color: '#5c1420',
     tokensDelta: 35,
     xpDelta: 75,
     badgeDelta: 1,
@@ -49,7 +49,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '200 JETONS',
     icon: '🎁',
     probability: 8,
-    color: '#5b21b6',
+    color: '#8a6d1f',
     tokensDelta: 200,
     xpDelta: 40,
   },
@@ -59,7 +59,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '+2 TOURS',
     icon: '🎰',
     probability: 10,
-    color: '#d946ef',
+    color: '#e8c04f',
     tokensDelta: 20,
     xpDelta: 30,
     spinsDelta: 2,
@@ -70,7 +70,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '+100 XP',
     icon: '⚡',
     probability: 11,
-    color: '#4c1d95',
+    color: '#6b1420',
     tokensDelta: 25,
     xpDelta: 100,
   },
@@ -80,7 +80,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: 'DÉFI IA',
     icon: '🎯',
     probability: 10,
-    color: '#a855f7',
+    color: '#c08a28',
     tokensDelta: 60,
     xpDelta: 85,
     challengePrompt: 'Relevez un duel Bluff dans Cartes Mystères pour doubler vos XP !',
@@ -91,7 +91,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '100 JETONS',
     icon: '🎁',
     probability: 11,
-    color: '#3b0764',
+    color: '#5c1420',
     tokensDelta: 100,
     xpDelta: 35,
   },
@@ -101,7 +101,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '+50 XP',
     icon: '✨',
     probability: 11,
-    color: '#6d28d9',
+    color: '#a9842c',
     tokensDelta: 30,
     xpDelta: 50,
   },
@@ -111,7 +111,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: 'RELANCE',
     icon: '🔄',
     probability: 8,
-    color: '#c026d3',
+    color: '#7a1f2b',
     tokensDelta: 15,
     xpDelta: 25,
     spinsDelta: 1,
@@ -122,7 +122,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '150 JETONS',
     icon: '🪙',
     probability: 7,
-    color: '#4c1d95',
+    color: '#6b1420',
     tokensDelta: 150,
     xpDelta: 45,
   },
@@ -132,7 +132,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '300 JETONS',
     icon: '💰',
     probability: 5,
-    color: '#9333ea',
+    color: '#b8860b',
     tokensDelta: 300,
     xpDelta: 90,
   },
@@ -142,7 +142,7 @@ const WHEEL_SLICES: WheelSlice[] = [
     shortLabel: '500 JETONS',
     icon: '👑',
     probability: 4,
-    color: '#db2777',
+    color: '#d4af37',
     tokensDelta: 500,
     xpDelta: 180,
     badgeDelta: 1,
@@ -271,7 +271,7 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
       shortLabel: 'COFFRE OUVERT',
       icon: '✨',
       probability: 100,
-      color: '#ec4899',
+      color: '#d4af37',
       tokensDelta: 180,
       xpDelta: 120,
       badgeDelta: 1,
@@ -289,7 +289,7 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
           🎯
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '0.78rem', color: '#f9a8d4', fontWeight: 800 }}>
+          <div style={{ fontSize: '0.78rem', color: '#e8c66b', fontWeight: 800 }}>
             Croupier IA • Recommandation personnalisée (0 € réel)
           </div>
           <div style={{ fontSize: '0.88rem' }}>
@@ -306,7 +306,7 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
         <aside className="wonder-side-card" aria-label="Liste des lots de la roulette">
           <h3 className="wonder-side-title">
             <span>Liste des lots</span>
-            <span style={{ color: '#f472b6' }}>Proba %</span>
+            <span style={{ color: '#f0d57a' }}>Proba %</span>
           </h3>
           <ul className="wonder-prize-list">
             {WHEEL_SLICES.map((s) => (
@@ -317,7 +317,7 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
                   </span>
                   <span>{s.label}</span>
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', color: '#c4b5fd', fontSize: '0.74rem' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', color: '#e8c66b', fontSize: '0.74rem' }}>
                   {s.probability}%
                 </span>
               </li>
@@ -387,9 +387,9 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
                 >
                   <defs>
                     <linearGradient id="rimNeon" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#f472b6" />
-                      <stop offset="50%" stopColor="#c084fc" />
-                      <stop offset="100%" stopColor="#38bdf8" />
+                      <stop offset="0%" stopColor="#f0d57a" />
+                      <stop offset="50%" stopColor="#d4af37" />
+                      <stop offset="100%" stopColor="#7a1f2b" />
                     </linearGradient>
                   </defs>
 
@@ -482,8 +482,8 @@ export const SmartRoulette: React.FC<SmartRouletteProps> = ({
                     width: '100%',
                     padding: '0.75rem 1rem',
                     borderRadius: '12px',
-                    border: '1px solid #f472b6',
-                    background: 'rgba(219, 39, 119, 0.16)',
+                    border: '1px solid #f0d57a',
+                    background: 'rgba(212, 175, 55, 0.16)',
                     textAlign: 'center',
                   }}
                 >

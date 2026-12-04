@@ -116,7 +116,7 @@ export const AiCopilotView: React.FC<AiCopilotViewProps> = ({
               className="nebula-quick-card"
               onClick={() => void askAssistant(q)}
             >
-              <Sparkles size={15} color="#a78bfa" aria-hidden="true" />
+              <Sparkles size={15} color="#e3c76b" aria-hidden="true" />
               <span>{q}</span>
             </button>
           ))}

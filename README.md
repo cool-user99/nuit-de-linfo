@@ -1,4 +1,4 @@
-# All-In sur l’Expérience Utilisateur — Full-Stack TCG & Croupier IA
+# Andiamo Bet — Full-Stack TCG & Croupier IA
 
 Application full-stack et module intégrable inspiré de l’univers du casino (**Trading Card Game adaptatif, Jetons de Savoir sans argent réel, Duel de Bluff, Synergies Poker**) conçu pour le défi **CGI — Nuit de l’Info** (thème *Ergonomie et accessibilité*).
 

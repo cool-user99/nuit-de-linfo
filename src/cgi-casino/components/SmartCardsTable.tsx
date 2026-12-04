@@ -155,7 +155,7 @@ export const SmartCardsTable: React.FC<SmartCardsTableProps> = ({
             {dealerBadge}
           </div>
           <div style={{ fontSize: '0.82rem' }}>
-            <strong style={{ color: '#f9a8d4' }}>{dealerName} :</strong> {dealerMessage}
+            <strong style={{ color: '#e8c66b' }}>{dealerName} :</strong> {dealerMessage}
           </div>
         </div>
       </div>
@@ -462,7 +462,7 @@ export const SmartCardsTable: React.FC<SmartCardsTableProps> = ({
                 border: '1px solid var(--border-subtle)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 800, fontSize: '0.84rem', color: '#f9a8d4', marginBottom: '0.35rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 800, fontSize: '0.84rem', color: '#e8c66b', marginBottom: '0.35rem' }}>
                 <BookOpen size={15} aria-hidden="true" />
                 Explication documentée ({LEVEL_LABELS[selectedLevel]})
               </div>

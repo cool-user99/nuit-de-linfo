@@ -325,7 +325,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
         description: 'Réussir au moins 5 défis ou cartes.',
         unlocked: challengesDoneCount >= 5,
         icon: '🧠',
-        color: '#a855f7',
+        color: '#c08a28',
       },
       {
         id: 'champion',
@@ -343,7 +343,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
         description: 'Explorer l’IA adaptative et atteindre 20 défis ou Niveau 7.',
         unlocked: level >= 7 || challengesDoneCount >= 20,
         icon: '⭐',
-        color: '#818cf8',
+        color: '#b8860b',
       },
       {
         id: 'soon',
@@ -354,7 +354,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
           profile.unlockedEasterEggs.length > 0 ||
           allCards.some((c) => c.id === 'cgi-1976-legend' && profile.collectedCardIds.includes(c.id)),
         icon: '🏅',
-        color: '#ec4899',
+        color: '#7a1f2b',
       },
     ],
     [
@@ -820,7 +820,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 900, fontSize: '1.15rem', letterSpacing: '0.02em' }}>
-                    CGI<span style={{ color: '#f472b6' }}>✦</span>
+                    Andiamo<span style={{ color: '#f0d57a' }}> Bet</span>
                   </div>
                   <div style={{ fontSize: '0.7rem', color: 'rgba(226,232,240,0.72)' }}>
                     Play • Learn • Progress
@@ -1058,7 +1058,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                       width: 28,
                       height: 28,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+                      background: 'linear-gradient(135deg, #d4af37, #7a1f2b)',
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: '0.9rem',
@@ -1235,7 +1235,7 @@ export const CasinoDeckHub: React.FC<CasinoDeckHubProps> = ({
                   >
                     <section className="glass-card">
                       <h3 className="section-card-title" style={{ marginBottom: '0.85rem' }}>
-                        <Settings size={18} color="#f472b6" aria-hidden="true" />
+                        <Settings size={18} color="#f0d57a" aria-hidden="true" />
                         Paramètres, Langue &amp; Thème du contenu
                       </h3>
 

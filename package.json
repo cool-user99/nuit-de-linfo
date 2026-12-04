@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "All-In sur l'expérience utilisateur — Module TCG & IA Adaptative inspiré du casino (Défi CGI Nuit de l'Info)",
+  "description": "Andiamo Bet — Module TCG & IA Adaptative inspiré du casino (Défi CGI Nuit de l'Info)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

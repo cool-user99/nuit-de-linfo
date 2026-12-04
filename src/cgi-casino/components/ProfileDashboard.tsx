@@ -176,7 +176,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
           <div style={{ flex: 1, minWidth: '210px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
               <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>{username}</h2>
-              <BadgeCheck size={19} color="#818cf8" aria-label="Profil vérifié" />
+              <BadgeCheck size={19} color="#d4af37" aria-label="Profil vérifié" />
             </div>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
               {bio}
@@ -297,24 +297,24 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
             </div>
           </div>
           <svg width="42" height="24" viewBox="0 0 42 24" aria-hidden="true">
-            <path d="M2 20 L12 13 L22 16 L32 7 L40 4 L40 22 L2 22 Z" fill="rgba(99,102,241,0.28)" />
-            <path d="M2 20 L12 13 L22 16 L32 7 L40 4" fill="none" stroke="#818cf8" strokeWidth="2" />
+            <path d="M2 20 L12 13 L22 16 L32 7 L40 4 L40 22 L2 22 Z" fill="rgba(212,175,55,0.28)" />
+            <path d="M2 20 L12 13 L22 16 L32 7 L40 4" fill="none" stroke="#d4af37" strokeWidth="2" />
           </svg>
         </div>
 
         <div className="glass-card kpi-stat-card">
           <div className="kpi-stat-left">
-            <Clock size={28} color="#a78bfa" aria-hidden="true" />
+            <Clock size={28} color="#e3c76b" aria-hidden="true" />
             <div>
               <div className="kpi-big-num">{formattedTime}</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Temps de jeu</div>
             </div>
           </div>
           <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true">
-            <rect x="2" y="14" width="6" height="8" rx="2" fill="#818cf8" />
-            <rect x="11" y="10" width="6" height="12" rx="2" fill="#6366f1" />
-            <rect x="20" y="6" width="6" height="16" rx="2" fill="#a855f7" />
-            <rect x="29" y="2" width="6" height="20" rx="2" fill="#ec4899" />
+            <rect x="2" y="14" width="6" height="8" rx="2" fill="#8a6d1f" />
+            <rect x="11" y="10" width="6" height="12" rx="2" fill="#a9842c" />
+            <rect x="20" y="6" width="6" height="16" rx="2" fill="#c08a28" />
+            <rect x="29" y="2" width="6" height="20" rx="2" fill="#d4af37" />
           </svg>
         </div>
       </div>
@@ -394,8 +394,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
           >
             <defs>
               <linearGradient id="pinkArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ec4899" stopOpacity="0.48" />
-                <stop offset="100%" stopColor="#ec4899" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#d4af37" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#d4af37" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -419,7 +419,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
             })}
 
             <path d={areaPath} fill="url(#pinkArea)" />
-            <path d={linePath} fill="none" stroke="#f472b6" strokeWidth="2.8" strokeLinecap="round" />
+            <path d={linePath} fill="none" stroke="#f0d57a" strokeWidth="2.8" strokeLinecap="round" />
 
             {points.map((p) => (
               <g key={p.label}>
@@ -427,8 +427,8 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                   cx={p.x}
                   cy={p.y}
                   r="4.2"
-                  fill="#fbcfe8"
-                  stroke="#ec4899"
+                  fill="#f3e2a8"
+                  stroke="#d4af37"
                   strokeWidth="2"
                 />
                 <text x={p.x} y={svgH - 6} textAnchor="middle" fill="#94a3b8" fontSize="9.5">
@@ -474,7 +474,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
                     aria-hidden="true"
                   >
                     {item.source === 'roulette' ? (
-                      <Dices size={15} color="#c4b5fd" />
+                      <Dices size={15} color="#e8c66b" />
                     ) : item.source === 'challenge' ? (
                       <Star size={15} color="#34d399" />
                     ) : (
@@ -513,7 +513,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
             <defs>
               <radialGradient id="botBody" cx="40%" cy="30%">
                 <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#c4b5fd" />
+                <stop offset="100%" stopColor="#e8c66b" />
               </radialGradient>
             </defs>
             {/* Couronne */}
@@ -526,7 +526,7 @@ export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({
             <path d="M62 46 Q66 41 70 46" fill="none" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" />
             {/* Corps */}
             <rect x="34" y="70" width="44" height="34" rx="14" fill="url(#botBody)" />
-            <circle cx="56" cy="87" r="7" fill="#6366f1" />
+            <circle cx="56" cy="87" r="7" fill="#b8860b" />
             {/* Étoile dorée tenue */}
             <polygon
               points="92,58 96,67 106,68 98,74 100,84 92,79 84,84 86,74 78,68 88,67"
