@@ -20,13 +20,10 @@
 
 \graphicspath{{rapport_images/}{screenshots/}}
 
-\definecolor{gold}{RGB}{212,175,55}
-\definecolor{bordeaux}{RGB}{122,31,43}
-\definecolor{noirfond}{RGB}{15,13,10}
 \definecolor{codebg}{RGB}{245,245,245}
 
-\titleformat{\section}{\Large\bfseries\color{bordeaux}}{\thesection}{1em}{}
-\titleformat{\subsection}{\large\bfseries\color{gold!55!black}}{\thesubsection}{1em}{}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{1em}{}
 
 \lstset{
@@ -41,9 +38,9 @@
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=bordeaux,
-  urlcolor=bordeaux,
-  citecolor=bordeaux,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
   pdftitle={Andiamo Bet - Rapport de projet},
   pdfauthor={Chaima Monastiri, Mohamed Farouk Ben Azouz}
 }
@@ -70,33 +67,33 @@
 %======================================================================
 \begin{titlepage}
 \begin{tikzpicture}[remember picture, overlay]
-  \fill[noirfond] (current page.south west) rectangle (current page.north east);
-  \fill[gold] (current page.north west) ++(0,-3.2cm) rectangle ++(\paperwidth,0.15cm);
-  \fill[bordeaux] (current page.north west) ++(0,-3.35cm) rectangle ++(\paperwidth,0.06cm);
+  \fill[white] (current page.south west) rectangle (current page.north east);
+  \fill[black] (current page.north west) ++(0,-3.2cm) rectangle ++(\paperwidth,0.15cm);
+  \fill[black] (current page.north west) ++(0,-3.35cm) rectangle ++(\paperwidth,0.06cm);
 \end{tikzpicture}
 
-\color{white}
+\color{black}
 \vspace*{2cm}
 \begin{center}
-  {\fontsize{14}{16}\selectfont \textcolor{gold!80!white}{DÉFI CGI --- NUIT DE L'INFO}}\\[0.3cm]
-  {\fontsize{11}{13}\selectfont \textcolor{white!80!black}{Thème : Ergonomie et Accessibilité}}
+  {\fontsize{14}{16}\selectfont \textcolor{black}{DÉFI CGI --- NUIT DE L'INFO}}\\[0.3cm]
+  {\fontsize{11}{13}\selectfont \textcolor{black}{Thème : Ergonomie et Accessibilité}}
 
   \vspace{4cm}
 
-  {\fontsize{46}{50}\selectfont\bfseries \textcolor{bordeaux!40!gold}{Andiamo} \textcolor{gold}{Bet}}\\[0.4cm]
-  {\fontsize{18}{22}\selectfont \textcolor{white}{Trading Card Game adaptatif \& Croupier IA}}
+  {\fontsize{46}{50}\selectfont\bfseries \textcolor{black}{Andiamo Bet}}\\[0.4cm]
+  {\fontsize{18}{22}\selectfont \textcolor{black}{Trading Card Game adaptatif \& Croupier IA}}
 
   \vspace{1cm}
-  {\fontsize{13}{16}\selectfont\itshape \textcolor{white!75!black}{Rapport de projet}}
+  {\fontsize{13}{16}\selectfont\itshape \textcolor{black}{Rapport de projet}}
 
   \vspace{5cm}
 
-  {\Large\bfseries \textcolor{gold}{Réalisé par}}\\[0.5cm]
-  {\Large \textcolor{white}{Chaima Monastiri}}\\[0.25cm]
-  {\Large \textcolor{white}{Mohamed Farouk Ben Azouz}}
+  {\Large\bfseries \textcolor{black}{Réalisé par}}\\[0.5cm]
+  {\Large \textcolor{black}{Chaima Monastiri}}\\[0.25cm]
+  {\Large \textcolor{black}{Mohamed Farouk Ben Azouz}}
 
   \vspace{2.5cm}
-  {\large \textcolor{white!70!black}{4 décembre 2026}}
+  {\large \textcolor{black}{4 décembre 2026}}
 \end{center}
 \end{titlepage}
 
