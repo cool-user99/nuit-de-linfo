@@ -11,12 +11,23 @@
 | **Date de déploiement** | 2026-12-04 |
 | **Statut au moment du rapport** | ✅ Frontend et API tous deux répondent en HTTP 200 |
 
-> **Note sur les captures d'écran** : ce déploiement a été réalisé entièrement en
-> ligne de commande (AWS CLI + SSH), sans accès navigateur à la console AWS. Les
-> preuves ci-dessous sont donc les sorties brutes des commandes exécutées
-> (`aws ec2 describe-*`, `systemctl`, `curl`) plutôt que des captures de la console
-> web. Elles sont équivalentes en contenu à ce qu'affiche la console (mêmes champs :
-> ID d'instance, IP publique, état, règles de sécurité...).
+## 0. Captures de la console AWS
+
+**Instance EC2 en cours d'exécution** (`andiamo-bet`, `t3.medium`, `us-west-2c`, 3/3 checks passés) :
+
+![Instance EC2 Running](screenshots/01-ec2-instance.png)
+
+**Groupe de sécurité `andiamo-bet-sg`** :
+
+![Détails du groupe de sécurité](screenshots/02-security-group-details.png)
+
+**Règles entrantes du groupe de sécurité** (22 SSH, 80 HTTP, 8000 API) :
+
+![Règles entrantes](screenshots/03-security-group-rules.png)
+
+**Supervision CloudWatch** (CPU, réseau entrant/sortant — pic visible correspondant au déploiement du frontend) :
+
+![Monitoring CloudWatch](screenshots/04-cloudwatch-monitoring.png)
 
 ## 1. Identité et compte AWS utilisés
 
