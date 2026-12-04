@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+\definecolor{gold}{RGB}{212,175,55}
+\definecolor{bordeaux}{RGB}{122,31,43}
+\definecolor{codebg}{RGB}{245,245,245}
+
+\titleformat{\section}{\Large\bfseries\color{bordeaux}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{gold!60!black}}{\thesubsection}{1em}{}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  columns=flexible,
+  xleftmargin=5pt,
+  xrightmargin=5pt
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bordeaux,
+  urlcolor=bordeaux
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Andiamo Bet --- Rapport de déploiement}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{
+  \textcolor{bordeaux}{\Huge\textbf{Andiamo Bet}}\\[0.3cm]
+  \textcolor{gold!70!black}{\Large Rapport de déploiement cloud (AWS)}\\[0.2cm]
+  \large Défi CGI --- Nuit de l'Info
+}
+\author{}
+\date{4 décembre 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+  \fbox{\parbox{0.8\textwidth}{\centering
+  \textbf{Lien de démo en ligne :} \url{http://54.189.107.82/}\\
+  \textit{Hébergé sur AWS EC2 (Learner Lab) --- accessible tant que la session reste active}
+  }}
+\end{center}
+
+\vspace{1cm}
+
+\tableofcontents
+\newpage
+
+\section{Résumé}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Champ} & \textbf{Valeur} \\
+\midrule
+Lien de démo & \url{http://54.189.107.82/} \\
+Fournisseur & AWS (AWS Academy Learner Lab) \\
+Région & \texttt{us-west-2} (Oregon) \\
+Type d'instance & \texttt{t3.medium} \\
+Système & Ubuntu 22.04 LTS (AMI \texttt{ami-0de35caf5d94db6e7}) \\
+Date de déploiement & 4 décembre 2026 \\
+Statut & Frontend et API répondent toutes deux en HTTP 200 \\
+\bottomrule
+\end{tabular}
+\caption{Synthèse du déploiement}
+\end{table}
+
+Ce document rapporte le déploiement en ligne du projet \textbf{Andiamo Bet},
+réalisé en complément du développement applicatif, afin de satisfaire le
+critère de notation \og Bonus démo : +1 point si nous pouvons exécuter votre
+projet ou accéder à un site en ligne \fg{} du défi CGI --- Nuit de l'Info.
+
+\section{Architecture de déploiement}
+
+Le déploiement repose sur une architecture mono-instance volontairement
+simple, pensée pour être rapide à (re)provisionner dans un environnement de
+session limitée dans le temps (AWS Academy Learner Lab) :
+
+\begin{itemize}
+  \item \textbf{Une seule instance EC2} (Ubuntu 22.04) héberge l'ensemble de la pile.
+  \item \textbf{Nginx} sert les fichiers statiques du frontend React compilé
+        (\texttt{npm run build}) et agit en reverse-proxy pour les appels
+        \texttt{/api/*} vers le backend local.
+  \item \textbf{FastAPI / Uvicorn} tourne en arrière-plan via un service
+        \texttt{systemd} (\texttt{andiamo-backend}), avec redémarrage
+        automatique en cas d'incident.
+  \item \textbf{SQLite} est utilisé comme base de données (repli automatique
+        déjà prévu dans le code applicatif), ce qui évite de provisionner un
+        service PostgreSQL séparé pour cette démo.
+  \item Le \textbf{secret JWT} est généré aléatoirement sur l'instance au
+        moment du provisioning, et n'est jamais stocké dans le dépôt Git.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\fbox{\parbox{0.9\textwidth}{\centering\ttfamily\footnotesize
+Navigateur \\ $\downarrow$ HTTP :80\\
+Nginx (reverse proxy) \\
+$\swarrow$ fichiers statiques \hspace{1.5cm} $\searrow$ /api/* \\
+dist/ (React build) \hspace{2.2cm} FastAPI (Uvicorn, 127.0.0.1:8000) \\
+\hspace{5.5cm} $\downarrow$ \\
+\hspace{5.5cm} SQLite
+}}
+\caption{Schéma simplifié de l'architecture déployée}
+\end{figure}
+
+\section{Procédure de déploiement}
+
+\subsection{Provisioning de l'instance}
+
+L'instance a été créée via l'AWS CLI, avec un script \texttt{user-data} qui
+automatise entièrement l'installation :
+
+\begin{lstlisting}[language=bash]
+aws ec2 run-instances \
+  --image-id ami-0de35caf5d94db6e7 \
+  --instance-type t3.medium \
+  --key-name andiamo-bet-key \
+  --security-group-ids sg-01c05ba2446299e68 \
+  --subnet-id subnet-0c9d56848334e205b \
+  --associate-public-ip-address \
+  --user-data file://deploy/user-data.sh \
+  --tag-specifications \
+      'ResourceType=instance,Tags=[{Key=Name,Value=andiamo-bet}]'
+\end{lstlisting}
+
+Le script \texttt{deploy/user-data.sh} (committé dans le dépôt) réalise, sans
+intervention manuelle :
+\begin{enumerate}
+  \item l'installation des paquets système (\texttt{python3-venv}, \texttt{nginx}, \texttt{git}) ;
+  \item le clonage du dépôt applicatif dans \texttt{/opt/app} ;
+  \item la création d'un environnement virtuel Python et l'installation des
+        dépendances du backend ;
+  \item la génération d'un secret JWT aléatoire et la création du service
+        \texttt{systemd andiamo-backend} ;
+  \item la configuration du reverse-proxy Nginx.
+\end{enumerate}
+
+\subsection{Déploiement du frontend}
+
+Le frontend est compilé localement (plus rapide que d'installer la chaîne
+Node.js sur l'instance), puis transféré par \texttt{scp} :
+
+\begin{lstlisting}[language=bash]
+npm run build
+scp -i andiamo-bet-key.pem -r dist/. ubuntu@54.189.107.82:/tmp/frontend-dist
+ssh -i andiamo-bet-key.pem ubuntu@54.189.107.82 \
+  "sudo rm -rf /opt/frontend-dist/* && \
+   sudo cp -r /tmp/frontend-dist/. /opt/frontend-dist/ && \
+   sudo systemctl restart nginx"
+\end{lstlisting}
+
+\section{Captures de la console AWS}
+
+\subsection{Instance EC2 en cours d'exécution}
+
+L'instance \texttt{andiamo-bet} (\texttt{t3.medium}, zone \texttt{us-west-2c})
+est à l'état \textbf{Running}, avec ses 3 vérifications de statut passées.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshots/01-ec2-instance.png}
+\caption{Instance EC2 \texttt{andiamo-bet} --- état \textit{Running}}
+\end{figure}
+
+\subsection{Groupe de sécurité}
+
+Le groupe de sécurité \texttt{andiamo-bet-sg} a été créé spécifiquement pour
+ce déploiement, dans le VPC par défaut du compte.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshots/02-security-group-details.png}
+\caption{Détails du groupe de sécurité \texttt{andiamo-bet-sg}}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshots/03-security-group-rules.png}
+\caption{Règles entrantes : SSH (22), HTTP (80), API directe (8000)}
+\end{figure}
+
+\subsection{Supervision CloudWatch}
+
+Le graphique ci-dessous confirme une activité réseau et CPU réelle sur
+l'instance, correspondant au moment du transfert du build frontend et aux
+tests de disponibilité effectués.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshots/04-cloudwatch-monitoring.png}
+\caption{Métriques CloudWatch (CPU, trafic réseau entrant/sortant)}
+\end{figure}
+
+\section{Vérifications de disponibilité}
+
+Les commandes suivantes, exécutées depuis l'extérieur de l'instance, confirment
+que le site et l'API sont effectivement joignables publiquement :
+
+\begin{lstlisting}[language=bash]
+$ curl -I http://54.189.107.82/
+HTTP/1.1 200 OK
+
+$ curl http://54.189.107.82/api/health
+{
+  "status": "ok",
+  "backend": "FastAPI",
+  "database_dialect": "sqlite",
+  "ai_engine": "Python + Scikit-learn + OpenAI/LLM",
+  "auth": ["JWT", "Keycloak OIDC (optionnel)"],
+  "keycloak_configured": false,
+  "openai_server_key_configured": false
+}
+
+$ curl http://54.189.107.82/api/leaderboard
+HTTP 200  (classement reel renvoye par le backend)
+\end{lstlisting}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Service} & \textbf{État} & \textbf{Démarrage automatique} \\
+\midrule
+\texttt{andiamo-backend} (FastAPI) & active & activé (\texttt{enabled}) \\
+\texttt{nginx} & active & activé (\texttt{enabled}) \\
+\bottomrule
+\end{tabular}
+\caption{État des services systemd sur l'instance}
+\end{table}
+
+\section{Sécurité}
+
+\begin{itemize}
+  \item Aucun secret (clé API, mot de passe, jeton JWT) n'est stocké en clair
+        dans le dépôt Git : le secret JWT est généré aléatoirement à chaque
+        provisioning, directement sur l'instance.
+  \item Les identifiants et l'ARN du compte AWS Academy Learner Lab ont été
+        volontairement masqués dans la documentation publique du projet, le
+        dépôt GitHub étant public.
+  \item Le groupe de sécurité n'ouvre que les ports strictement nécessaires
+        (22 pour l'administration, 80 pour le site, 8000 pour un accès direct
+        optionnel à l'API).
+  \item Aucun argent réel n'intervient dans l'application : les Jetons de
+        Savoir sont entièrement virtuels, conformément à la contrainte
+        explicite du sujet du défi.
+\end{itemize}
+
+\section{Limite connue : environnement Learner Lab}
+
+L'environnement AWS Academy Learner Lab fournit des identifiants
+\textbf{temporaires}, valables pour la durée d'une session de laboratoire.
+Conséquences pratiques :
+
+\begin{itemize}
+  \item si la session expire, l'instance peut devenir inaccessible ou être
+        réclamée par la plateforme ;
+  \item l'adresse IP publique \texttt{54.189.107.82} n'est donc pas garantie
+        de façon permanente ;
+  \item un redéploiement complet (nouvelle instance, nouvelle IP) prend
+        quelques minutes en suivant la procédure documentée dans
+        \texttt{deploy/README.md} du dépôt.
+\end{itemize}
+
+\section{Conclusion}
+
+Le projet \textbf{Andiamo Bet} est accessible en ligne à l'adresse
+\url{http://54.189.107.82/}, avec un frontend React servi par Nginx et un
+backend FastAPI opérationnel (API de santé, classement, moteur IA adaptatif).
+Ce déploiement répond au critère \og Bonus démo \fg{} de la grille
+d'évaluation du défi CGI --- Nuit de l'Info, en complément des fonctionnalités
+applicatives (TCG adaptatif, roulette, bluff IA, synergies poker) déjà
+développées et testées localement.
+
+\end{document}
